@@ -85,3 +85,27 @@ describe('qualidade da captura', () => {
     expect(assessExpression({ mouthSmileLeft: 0.05, jawOpen: 0.02, eyeBlinkLeft: 0.1 })).toHaveLength(0);
   });
 });
+
+import { analyzeView } from '../../src/core/analysis/analyzeView';
+import { checkConsistency, verticalRatio2D } from '../../src/core/capture/consistency';
+import { transformLandmarks } from './helpers';
+describe('consistência entre ângulos', () => {
+  const fr = analyzeView(loadFixture('synthetic/synthetic_yaw0'));
+  const ob = analyzeView(loadFixture('synthetic/synthetic_yaw45'));
+  it('proporção vertical é aproximadamente invariante ao giro (mesmo rosto)', () => {
+    expect(Math.abs(verticalRatio2D(ob)! / verticalRatio2D(fr)! - 1)).toBeLessThan(0.12);
+    const items = checkConsistency({ frontal: fr, obliqueRight: ob });
+    expect(items.find((i) => i.id === 'vertical')!.status).toBe('ok');
+  });
+  it('detecta incompatibilidade quando o terço inferior muda entre vistas', () => {
+    const d = loadDetection('synthetic/synthetic_yaw45');
+    const lm = new Float64Array(d.landmarks);
+    lm[152 * 3 + 1] += 0.25 * (lm[152 * 3 + 1] - lm[2 * 3 + 1]); // "boca aberta" simulada
+    const ob2 = { ...ob, landmarks: lm };
+    expect(checkConsistency({ frontal: fr, obliqueRight: ob2 }).find((i) => i.id === 'vertical')!.status).toBe('warn');
+  });
+  it('é invariante a rotação no plano (roll corrigido)', () => {
+    const rot = { ...fr, landmarks: transformLandmarks(fr.landmarks, 9, 1, 0, 0), pose: { ...fr.pose, roll: fr.pose.roll + 9 } };
+    expect(verticalRatio2D(rot)!).toBeCloseTo(verticalRatio2D(fr)!, 2);
+  });
+});

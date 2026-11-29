@@ -850,6 +850,10 @@ export function computeMeasurements(ctx: MeasureContext): Measurement[] {
       out.push({ ...base, value: null, uncertainty: null, mm: null, provenance: 'unavailable', confidence: 0, landmarks: r.landmarks ?? [], reason: r.unavailable });
       continue;
     }
+    if (!Number.isFinite(r.value)) {
+      out.push({ ...base, value: null, uncertainty: null, mm: null, provenance: 'unavailable', confidence: 0, landmarks: r.landmarks, reason: 'Pontos necessários não disponíveis — marque-os manualmente na foto de perfil.' });
+      continue;
+    }
     const prov = r.provenance ?? 'observed';
     const rel = r.value !== 0 ? Math.abs(r.sd / r.value) : 1;
     const relFactor = s.absTol !== undefined ? Math.exp(-r.sd / s.absTol) : s.unit === 'deg' ? Math.exp(-r.sd / 8) : Math.exp(-rel / 0.12);
