@@ -124,6 +124,8 @@ interface Spec {
   vertical?: boolean;
   /** tolerância ABSOLUTA de incerteza (mesma unidade do valor) — para medidas cujo ideal é ~0 ou angulares */
   absTol?: number;
+  /** outras regiões cujos pontos a medida usa (herda a sensibilidade a expressões delas) */
+  alsoRegions?: RegionId[];
   /** retorna valor, desvio, índices, overlay e proveniência (default observed) — ou motivo de indisponibilidade */
   compute(m: Measurer):
     | { value: number; sd: number; landmarks: number[]; overlay: OverlayGeom; provenance?: Provenance; mmPx?: number; mmSd?: number; confScale?: number }
@@ -708,6 +710,7 @@ function profileSpecs(): Spec[] {
       group: 'profile',
       region: 'nose',
       unit: 'deg',
+      alsoRegions: ['lips'],
       views: PROFILE,
       pose: 'low',
       description: 'Ângulo entre a columela e o lábio superior, no subnasal. Influencia a leitura da ponta nasal no perfil.',
@@ -725,6 +728,7 @@ function profileSpecs(): Spec[] {
       group: 'profile',
       region: 'nose',
       unit: 'deg',
+      alsoRegions: ['forehead'],
       views: PROFILE,
       pose: 'low',
       description: 'Ângulo entre a glabela, o násio e o dorso nasal. Descreve a transição entre testa e nariz.',
@@ -740,6 +744,7 @@ function profileSpecs(): Spec[] {
       group: 'profile',
       region: 'chin',
       unit: 'deg',
+      alsoRegions: ['nose'],
       views: PROFILE,
       pose: 'low',
       description: 'Ângulo glabela–subnasal–pogônio. Valores menores = perfil mais convexo (queixo mais recuado em relação ao terço médio).',
@@ -755,6 +760,7 @@ function profileSpecs(): Spec[] {
       group: 'profile',
       region: 'lips',
       unit: 'pctFace',
+      alsoRegions: ['nose', 'chin'],
       views: PROFILE,
       pose: 'low',
       description:
@@ -832,9 +838,10 @@ export function computeMeasurements(ctx: MeasureContext): Measurement[] {
       out.push({ ...base, value: null, uncertainty: null, mm: null, provenance: 'unavailable', confidence: 0, landmarks: [], reason: 'Imagem reprovada no controle de qualidade — repita a captura.' });
       continue;
     }
-    const regionFactor = ctx.quality.regionFactor[s.region] ?? 1;
+    const regs = [s.region, ...(s.alsoRegions ?? [])];
+    const regionFactor = Math.min(...regs.map((r) => ctx.quality.regionFactor[r] ?? 1));
     if (regionFactor === 0) {
-      const flags = ctx.quality.expressionFlags.filter((f) => f.status === 'fail' && f.regions.includes(s.region)).map((f) => f.label.toLowerCase());
+      const flags = ctx.quality.expressionFlags.filter((f) => f.status === 'fail' && regs.some((r) => f.regions.includes(r))).map((f) => f.label.toLowerCase());
       out.push({ ...base, value: null, uncertainty: null, mm: null, provenance: 'unavailable', confidence: 0, landmarks: [], reason: `Expressão compromete esta região (${flags.join(', ')}). Repita com expressão neutra.` });
       continue;
     }

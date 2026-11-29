@@ -15,6 +15,10 @@ import { surfaceMeasurements } from './surface';
 
 export interface ViewAnalysis {
   view: ViewId | null;
+  /** landmarks da vista (px) e incerteza por ponto */
+  landmarks: LandmarkArray;
+  uncertainty: Float64Array | null;
+  manualPoints?: Partial<Record<string, ManualPoint>>;
   pose: HeadPose;
   quality: QualityReport;
   frame: FaceFrame;
@@ -58,7 +62,21 @@ export function analyzeView({ detection, image, targetView, manualPoints }: Anal
     measurements.push(...surfaceMeasurements(image, detection.landmarks, frame, quality));
     if (frontalized) measurements.push(...estimatedProfileFromFrontal(frontalized, quality));
   }
-  return { view, pose, quality, frame, rotation, hairline, trichion, measurements, symmetry, frontalized };
+  return {
+    view,
+    landmarks: detection.landmarks,
+    uncertainty: detection.uncertainty,
+    manualPoints,
+    pose,
+    quality,
+    frame,
+    rotation,
+    hairline,
+    trichion,
+    measurements,
+    symmetry,
+    frontalized,
+  };
 }
 
 /**
