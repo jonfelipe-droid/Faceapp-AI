@@ -4,7 +4,7 @@ import { VIEW_IDS, type ViewId } from '../../core/types';
 import { useApp } from '../../app/store';
 import { FaceViewer } from '../components/FaceViewer';
 import { LayerPanel } from '../components/LayerPanel';
-import { Face3D } from '../components/Face3D';
+import { Face3D } from '../components/Face3DLazy';
 import { SymmetryPanel } from '../components/SymmetryPanel';
 import { SkinPanel } from '../components/SkinPanel';
 import { NeedFrontal } from './NeedFrontal';

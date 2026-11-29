@@ -36,13 +36,26 @@ export const newId = () => `cap-${Date.now().toString(36)}-${(seq++).toString(36
 
 export async function processCanvas(
   canvas: HTMLCanvasElement,
-  opts: { targetView?: ViewId; source: CaptureSource; manualPoints?: Partial<Record<string, ManualPoint>> },
+  opts: {
+    targetView?: ViewId;
+    source: CaptureSource;
+    manualPoints?: Partial<Record<string, ManualPoint>>;
+    /** landmarks rastreados no MESMO quadro (modo vídeo); usados se a redetecção estática falhar */
+    trackedDetection?: FaceDetection | null;
+  },
 ): Promise<ProcessResult> {
   let detection: FaceDetection | null;
   try {
     detection = await detectImage(canvas, { tta: true });
   } catch (e) {
     return { ok: false, kind: 'error', reason: (e as Error).message };
+  }
+  // Em ângulos acentuados o rastreamento de vídeo segue o rosto onde o detector estático falha.
+  // Os pontos rastreados desse mesmo quadro são observações do modelo (1 passagem, sem TTA).
+  const tr = opts.trackedDetection;
+  if (!detection && tr && tr.faceCount === 1) {
+    const k = canvas.width / tr.width;
+    detection = { ...tr, landmarks: tr.landmarks.map((v) => v * k), width: canvas.width, height: canvas.height, uncertainty: null, passes: 1 };
   }
   if (!detection) {
     return {

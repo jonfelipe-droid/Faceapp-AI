@@ -9,8 +9,6 @@ import { detectVideoFrame } from '../core/vision/faceLandmarkerService';
 import { fitCanvas } from './imageIO';
 import type { CapturedFrame } from '../ui/components/CameraCapture';
 
-let tsBase = 0;
-
 export async function sweepVideoFile(file: File, targets: ViewId[], onProgress?: (p: number) => void): Promise<CapturedFrame[]> {
   if (!file.type.startsWith('video/') && !/\.(mp4|webm|mov|m4v)$/i.test(file.name)) throw new Error('Formato de vídeo não suportado (use MP4, WEBM ou MOV).');
   const url = URL.createObjectURL(file);
@@ -28,15 +26,13 @@ export async function sweepVideoFile(file: File, targets: ViewId[], onProgress?:
     if (!dur || !v.videoWidth) throw new Error('Vídeo sem duração ou dimensões válidas.');
     const step = Math.max(0.08, Math.min(0.25, dur / 120));
     const best: Partial<Record<ViewId, CapturedFrame>> = {};
-    // timestamps estritamente crescentes entre chamadas (exigência do modo VIDEO)
-    tsBase += 1e7;
     for (let t = 0; t <= dur; t += step) {
       v.currentTime = Math.min(t, dur - 0.001);
       await new Promise<void>((res) => {
         v.onseeked = () => res();
       });
       onProgress?.(t / dur);
-      const det = await detectVideoFrame(v, tsBase + t * 1000);
+      const det = await detectVideoFrame(v, t * 1000); // o serviço garante timestamps crescentes
       if (!det || det.faceCount !== 1) continue;
       const pose = estimatePose(det.landmarks, det.matrix);
       const view = classifyView(pose);
@@ -51,7 +47,7 @@ export async function sweepVideoFile(file: File, targets: ViewId[], onProgress?:
       const q = assessQuality({ detection: { ...det, landmarks: lm, width: canvas.width, height: canvas.height }, pose, image: { width: id.width, height: id.height, data: id.data } });
       const qk = (q.checks.find((c) => c.id === 'sharpness')?.status === 'ok' ? 1 : 0.5) * (q.expressionFlags.some((f) => f.status === 'fail') ? 0.4 : 1);
       const score = pscore * qk;
-      if (!best[view] || score > best[view]!.score) best[view] = { view, canvas, score };
+      if (!best[view] || score > best[view]!.score) best[view] = { view, canvas, score, detection: { ...det, landmarks: lm, width: canvas.width, height: canvas.height } };
     }
     onProgress?.(1);
     return Object.values(best).filter(Boolean) as CapturedFrame[];

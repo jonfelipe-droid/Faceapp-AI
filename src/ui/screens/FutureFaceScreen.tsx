@@ -79,7 +79,7 @@ export function FutureFaceScreen() {
         <strong>O envelhecimento é variável.</strong> Genética, saúde, peso, exposição solar, tabagismo e muitos outros fatores influenciam. Esta projeção não constitui previsão médica, e nenhuma estratégia simulada garante resultado futuro ou impede o envelhecimento.
       </div>
       <div className="grid-2">
-        <div className="stack">
+        <div className="stack col-contents">
           <div className="row">
             <div className="seg" aria-label="Horizonte">
               {HORIZONS.map((h) => (
@@ -93,6 +93,7 @@ export function FutureFaceScreen() {
           </div>
           {mode === 'A' ? (
             <>
+              <div className="sticky-mobile">
               <ImageStage
                 stageRef={stage}
                 imgW={split ? W * 2 + 16 : W}
@@ -106,6 +107,7 @@ export function FutureFaceScreen() {
                   } else g.drawImage(out ?? fr.canvas, 0, 0);
                 }}
               />
+              </div>
               <label className="toggle small">
                 <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} /> Comparar com o atual (lado a lado)
               </label>

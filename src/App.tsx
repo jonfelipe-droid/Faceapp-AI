@@ -14,14 +14,14 @@ import { PrivacyScreen } from './ui/screens/PrivacyScreen';
 import { IconBalance, IconFace, IconHourglass, IconReport, IconRuler, IconScan, IconShield, IconSliders } from './ui/components/Icons';
 import type { ViewId } from './core/types';
 
-const NAV: { route: Route; label: string; icon: ReactNode }[] = [
-  { route: 'meu-rosto', label: 'Meu rosto', icon: <IconFace /> },
-  { route: 'analise', label: 'Análise', icon: <IconScan /> },
-  { route: 'proporcoes', label: 'Proporções', icon: <IconRuler /> },
-  { route: 'harmonizacao', label: 'Harmonização', icon: <IconBalance /> },
-  { route: 'simulador', label: 'Simulador', icon: <IconSliders /> },
-  { route: 'future-face', label: 'Future Face', icon: <IconHourglass /> },
-  { route: 'relatorio', label: 'Relatório', icon: <IconReport /> },
+const NAV: { route: Route; label: string; short: string; icon: ReactNode }[] = [
+  { route: 'meu-rosto', label: 'Meu rosto', short: 'Rosto', icon: <IconFace /> },
+  { route: 'analise', label: 'Análise', short: 'Análise', icon: <IconScan /> },
+  { route: 'proporcoes', label: 'Proporções', short: 'Medidas', icon: <IconRuler /> },
+  { route: 'harmonizacao', label: 'Harmonização', short: 'Harmonia', icon: <IconBalance /> },
+  { route: 'simulador', label: 'Simulador', short: 'Simular', icon: <IconSliders /> },
+  { route: 'future-face', label: 'Future Face', short: 'Futuro', icon: <IconHourglass /> },
+  { route: 'relatorio', label: 'Relatório', short: 'Relatório', icon: <IconReport /> },
 ];
 
 function Brand() {
@@ -40,9 +40,10 @@ function Nav({ route, className }: { route: Route; className: string }) {
     <nav className={className} aria-label="Navegação principal">
       {className === 'sidenav' && <Brand />}
       {NAV.map((n) => (
-        <a key={n.route} className="navlink" href={`#/${n.route}`} aria-current={route === n.route ? 'page' : undefined} data-testid={`nav-${n.route}`}>
+        <a key={n.route} className="navlink" href={`#/${n.route}`} aria-current={route === n.route ? 'page' : undefined} aria-label={n.label} data-testid={`nav-${n.route}`}>
           {n.icon}
-          <span>{n.label}</span>
+          <span className="lbl-long">{n.label}</span>
+          <span className="lbl-short" aria-hidden="true">{n.short}</span>
         </a>
       ))}
       {className === 'sidenav' && (
@@ -61,11 +62,16 @@ function usePersistence() {
   const consent = useApp((s) => s.consent);
   const captures = useApp((s) => s.captures);
   const scenarios = useApp((s) => s.sim.scenarios);
-  const [restored, setRestored] = useState(false);
+  // 'idle' → 'restoring' → 'ready'. A gravação só acontece em 'ready': antes disso, o estado vazio
+  // do início apagaria os dados cifrados durante a restauração (condição de corrida detectada no E2E).
+  const [phase, setPhase] = useState<'idle' | 'restoring' | 'ready'>('idle');
   useEffect(() => {
-    if (!consent.processing || restored) return;
-    setRestored(true);
-    if (!persistenceEnabled()) return;
+    if (!consent.processing || phase !== 'idle') return;
+    if (!persistenceEnabled()) {
+      setPhase('ready');
+      return;
+    }
+    setPhase('restoring');
     useApp.getState().setBusy('Restaurando sessão cifrada…');
     restoreSession()
       .then(({ captures: cs, scenarios: sc }) => {
@@ -74,21 +80,24 @@ function usePersistence() {
         useApp.getState().recompute();
       })
       .catch((e) => useApp.getState().notify(`Não foi possível restaurar a sessão: ${(e as Error).message}`, 'error'))
-      .finally(() => useApp.getState().setBusy(null));
-  }, [consent.processing, restored]);
-  // grava mudanças (somente com consentimento de persistência)
+      .finally(() => {
+        useApp.getState().setBusy(null);
+        setPhase('ready');
+      });
+  }, [consent.processing, phase]);
+  // grava mudanças (somente com consentimento de persistência e após a restauração)
   useEffect(() => {
-    if (!restored || !persistenceEnabled()) return;
+    if (phase !== 'ready' || !persistenceEnabled()) return;
     const views: ViewId[] = ['frontal', 'obliqueLeft', 'obliqueRight', 'profileLeft', 'profileRight'];
     for (const v of views) {
       const c = captures[v];
       (c ? saveCapture(c) : deleteCapture(v)).catch(() => undefined);
     }
-  }, [captures, restored]);
+  }, [captures, phase]);
   useEffect(() => {
-    if (!restored || !persistenceEnabled()) return;
+    if (phase !== 'ready' || !persistenceEnabled()) return;
     saveScenarios(scenarios).catch(() => undefined);
-  }, [scenarios, restored]);
+  }, [scenarios, phase]);
 }
 
 export function App() {

@@ -59,6 +59,13 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
       g.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * v.tx, v.dpr * v.ty);
       g.imageSmoothingQuality = 'high';
       drawRef.current(g, v);
+      // transformação exposta (verificação de alinhamento em testes; sem dados pessoais)
+      const w = wrap.current;
+      if (w) {
+        w.dataset.scale = String(v.scale);
+        w.dataset.tx = String(v.tx);
+        w.dataset.ty = String(v.ty);
+      }
     });
   }, []);
 
@@ -187,7 +194,7 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
       style={aspect ? { aspectRatio: aspect } : undefined}
       data-testid={testId}
       aria-label={ariaLabel}
-      role="img"
+      role="group"
       onWheel={(e) => {
         const r = wrap.current!.getBoundingClientRect();
         zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);

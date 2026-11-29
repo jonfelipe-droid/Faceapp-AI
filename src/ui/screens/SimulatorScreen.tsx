@@ -14,7 +14,7 @@ import { useApp } from '../../app/store';
 import { computeSkinMaps } from '../render/skinMaps';
 import { SimRenderer } from '../render/simRenderer';
 import { ImageStage, type StageHandle } from '../components/ImageStage';
-import { Face3D } from '../components/Face3D';
+import { Face3D } from '../components/Face3DLazy';
 import { IconRedo, IconUndo } from '../components/Icons';
 import { fmtValue } from './ProportionsScreen';
 import { faceFocus } from '../render/focus';
@@ -201,7 +201,7 @@ export function SimulatorScreen() {
         </div>
       </div>
       <div className="grid-2">
-        <div className="stack">
+        <div className="stack col-contents">
           <div className="row">
             <div className="seg" aria-label="Modo de comparação">
               {(['after', 'before', 'split', 'side', '3d'] as Compare[]).map((c) => (
@@ -218,6 +218,7 @@ export function SimulatorScreen() {
               ))}
             </div>
           </div>
+          <div className="sticky-mobile stack" style={{ gap: 8 }}>
           {compare === '3d' && geometry3d && entry.detection ? (
             <Face3D canvas={entry.canvas} landmarks={entry.detection.landmarks} geometry={geometry3d} />
           ) : (
@@ -258,6 +259,7 @@ export function SimulatorScreen() {
               {compare === 'side' && <><span className="split-label" style={{ left: 12 }}>Antes</span><span className="split-label" style={{ right: 60 }}>Depois</span></>}
             </ImageStage>
           )}
+          </div>
           <div className="row">
             <button className="btn sm" onClick={undo} disabled={!past.length} data-testid="undo"><IconUndo /> Desfazer</button>
             <button className="btn sm" onClick={redo} disabled={!future.length} data-testid="redo"><IconRedo /> Refazer</button>
@@ -274,6 +276,7 @@ export function SimulatorScreen() {
           {deltas.length > 0 && (
             <div className="card" data-testid="sim-effects">
               <h3>Efeitos nas medidas (interações entre regiões)</h3>
+              <div className="scroll-x">
               <table className="data num">
                 <thead><tr><th>Medida</th><th>Original</th><th>Simulado</th><th>Região</th></tr></thead>
                 <tbody>
@@ -282,6 +285,7 @@ export function SimulatorScreen() {
                   ))}
                 </tbody>
               </table>
+              </div>
               {activeProcs.length > 0 && (
                 <div className="tiny muted" style={{ marginTop: 8 }}>
                   Relações documentadas: {[...new Set(activeProcs.flatMap((p) => DEPENDENCIES.filter((d) => d.from === p.region).map((d) => `${REGION_LABEL[d.from]} → ${REGION_LABEL[d.to]}: ${d.relation}`)))].join(' · ')}

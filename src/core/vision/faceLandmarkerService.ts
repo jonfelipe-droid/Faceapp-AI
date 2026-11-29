@@ -255,12 +255,20 @@ export async function detectImage(img: Drawable, opts: DetectOptions = {}): Prom
   };
 }
 
-/** Detecção leve para quadros de vídeo (sem TTA). */
-export async function detectVideoFrame(video: HTMLVideoElement, timestampMs: number): Promise<FaceDetection | null> {
+let lastVideoTs = 0;
+
+/**
+ * Detecção leve para quadros de vídeo (sem TTA). O modo VIDEO do MediaPipe exige timestamps
+ * estritamente crescentes; como a instância é compartilhada (câmera ao vivo e vídeo enviado),
+ * o serviço garante a monotonicidade.
+ */
+export async function detectVideoFrame(video: HTMLVideoElement | HTMLCanvasElement, timestampMs: number): Promise<FaceDetection | null> {
   const fl = await getFaceLandmarker('VIDEO');
   const { w, h } = sizeOf(video);
   if (!w || !h) return null;
-  const r = toPass(fl.detectForVideo(video, timestampMs), w, h);
+  const ts = Math.max(timestampMs, lastVideoTs + 1);
+  lastVideoTs = ts;
+  const r = toPass(fl.detectForVideo(video, ts), w, h);
   if (!r.lm) return null;
   return {
     faceCount: r.faceCount,

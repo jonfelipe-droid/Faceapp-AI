@@ -19,6 +19,8 @@ export interface CapturedFrame {
   view: ViewId;
   canvas: HTMLCanvasElement;
   score: number;
+  /** detecção rastreada no MESMO quadro (consistência entre análise e foto) */
+  detection?: FaceDetection | null;
 }
 
 interface Props {
@@ -38,8 +40,8 @@ export function cameraErrorMessage(e: unknown): string {
   return `Não foi possível abrir a câmera (${(e as Error)?.message ?? name}).`;
 }
 
-function snapshot(video: HTMLVideoElement): HTMLCanvasElement {
-  return fitCanvas(video, video.videoWidth, video.videoHeight);
+function copyCanvas(c: HTMLCanvasElement): HTMLCanvasElement {
+  return fitCanvas(c, c.width, c.height);
 }
 
 interface Live {
@@ -62,6 +64,8 @@ export function CameraCapture({ mode, targets, onCapture, onClose }: Props) {
   const [bestViews, setBestViews] = useState<ViewId[]>([]);
   const target = targets[Math.min(idx, targets.length - 1)];
   const state = useRef({ stable: 0, lastQ: 0, quality: null as QualityReport | null, busy: false, idx: 0 });
+  /** quadro congelado: detecção, qualidade e foto usam exatamente a mesma imagem */
+  const frame = useRef<{ canvas: HTMLCanvasElement; det: FaceDetection | null } | null>(null);
   state.current.idx = idx;
   state.current.busy = busy;
 
@@ -102,16 +106,18 @@ export function CameraCapture({ mode, targets, onCapture, onClose }: Props) {
       if (v && v.readyState >= 2 && t - last > 66 && !state.current.busy) {
         last = t;
         try {
-          const det = await detectVideoFrame(v, t);
+          // congela o quadro ANTES de detectar (o vídeo continua andando durante a inferência)
+          const c = document.createElement('canvas');
+          c.width = v.videoWidth;
+          c.height = v.videoHeight;
+          const g = c.getContext('2d', { willReadFrequently: true })!;
+          g.drawImage(v, 0, 0);
+          const det = await detectVideoFrame(c, t);
+          frame.current = { canvas: c, det };
           const pose = det ? estimatePose(det.landmarks, det.matrix) : null;
           // qualidade completa a cada ~350 ms (custo maior)
           if (det && pose && t - state.current.lastQ > 350) {
             state.current.lastQ = t;
-            const c = document.createElement('canvas');
-            c.width = v.videoWidth;
-            c.height = v.videoHeight;
-            const g = c.getContext('2d', { willReadFrequently: true })!;
-            g.drawImage(v, 0, 0);
             const id = g.getImageData(0, 0, c.width, c.height);
             state.current.quality = assessQuality({ detection: det, pose, image: { width: id.width, height: id.height, data: id.data } });
           }
@@ -128,7 +134,7 @@ export function CameraCapture({ mode, targets, onCapture, onClose }: Props) {
               const qk = q ? (q.checks.find((c) => c.id === 'sharpness')?.status === 'ok' ? 1 : 0.5) * (q.checks.find((c) => c.id === 'lighting')?.status === 'fail' ? 0.3 : 1) * (q.expressionFlags.some((f) => f.status === 'fail') ? 0.4 : 1) : 0.5;
               const score = poseScoreForView(pose, view) * qk;
               if (!best.current[view] || score > best.current[view]!.score) {
-                best.current[view] = { view, canvas: snapshot(v), score };
+                best.current[view] = { view, canvas: copyCanvas(c), score, detection: det };
                 setBestViews(Object.keys(best.current) as ViewId[]);
               }
             }
@@ -195,7 +201,10 @@ export function CameraCapture({ mode, targets, onCapture, onClose }: Props) {
     setBusy(true);
     state.current.stable = 0;
     try {
-      await onCapture([{ view: target, canvas: snapshot(v), score: 1 }]);
+      // usa o último quadro analisado (a pose e a qualidade validadas são desta imagem)
+      const fr = frame.current;
+      const canvas = fr ? copyCanvas(fr.canvas) : fitCanvas(v, v.videoWidth, v.videoHeight);
+      await onCapture([{ view: target, canvas, score: 1, detection: fr?.det ?? null }]);
       if (idx + 1 >= targets.length) onClose();
       else setIdx(idx + 1);
     } finally {

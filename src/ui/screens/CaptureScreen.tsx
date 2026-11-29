@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { checkConsistency } from '../../core/capture/consistency';
 import { VIEW_LABEL } from '../../core/capture/pose';
-import { VIEW_IDS, type ViewId } from '../../core/types';
+import { VIEW_IDS, type FaceDetection, type ViewId } from '../../core/types';
 import { loadImageFile } from '../../app/imageIO';
 import { manualProfileEntry, processCanvas, type CaptureEntry, type CaptureSource } from '../../app/pipeline';
 import { go } from '../../app/router';
@@ -54,8 +54,8 @@ export function CaptureScreen() {
     );
   };
 
-  const handleCanvas = async (canvas: HTMLCanvasElement, source: CaptureSource, targetView: ViewId | undefined, name: string) => {
-    const r = await processCanvas(canvas, { targetView, source });
+  const handleCanvas = async (canvas: HTMLCanvasElement, source: CaptureSource, targetView: ViewId | undefined, name: string, tracked?: FaceDetection | null) => {
+    const r = await processCanvas(canvas, { targetView, source, trackedDetection: tracked });
     if (r.ok) {
       accept(r.entry, r.detectedView && targetView && r.detectedView !== targetView ? ` Atenção: o ângulo detectado parece ser ${VIEW_LABEL[r.detectedView]}.` : '');
       return true;
@@ -87,7 +87,7 @@ export function CaptureScreen() {
     for (const fr of frames) {
       setBusy(`Analisando ${VIEW_LABEL[fr.view]} (múltiplas passagens)…`);
       try {
-        await handleCanvas(fr.canvas, camera?.mode === 'sweep' ? 'sweep' : 'camera', fr.view, VIEW_LABEL[fr.view]);
+        await handleCanvas(fr.canvas, camera?.mode === 'sweep' ? 'sweep' : camera ? 'camera' : 'video', fr.view, VIEW_LABEL[fr.view], fr.detection);
       } finally {
         setBusy(null);
       }

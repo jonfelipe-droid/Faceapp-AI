@@ -20,6 +20,7 @@ export function SymmetryPanel({ report }: { report: SymmetryReport }) {
       {report.notes.map((n, k) => (
         <div key={k} className="notice">{n}</div>
       ))}
+      <div className="scroll-x">
       <table className="data num">
         <thead>
           <tr>
@@ -47,6 +48,7 @@ export function SymmetryPanel({ report }: { report: SymmetryReport }) {
           ))}
         </tbody>
       </table>
+      </div>
       <p className="tiny muted" style={{ margin: 0 }}>
         Valores: deslocamento médio entre cada ponto refletido no eixo e seu par, em % da distância interpupilar (DIP). “Sem pose” remove a parcela explicada pela posição da cabeça (estimativa com profundidade inferida). Piso de ruído da detecção ≈ {report.overall.noiseFloor.toFixed(1)}%.
       </p>

@@ -84,6 +84,14 @@ for (const yaw of seq) {
 }
 closeSync(y4m);
 console.log(`[fixtures] fake-camera.y4m: ${seq.length} quadros a ${FPS} fps`);
+// vídeo WEBM (mesma varredura) para o teste de envio de vídeo
+try {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', join(out, 'fake-camera.y4m'), '-c:v', 'libvpx', '-b:v', '1M', '-pix_fmt', 'yuv420p', join(out, 'sweep.webm')]);
+  console.log('[fixtures] sweep.webm gerado');
+} catch {
+  console.warn('[fixtures] ffmpeg indisponível: teste de vídeo enviado será ignorado');
+}
 writeFileSync(join(out, 'DONE'), new Date().toISOString());
 await browser.close();
 await server.close();

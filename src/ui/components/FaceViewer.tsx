@@ -19,6 +19,8 @@ export function FaceViewer({ entry, showAnalysis, editHairline, testId, compact 
   const selectedId = useApp((s) => s.selectedMeasurement);
   const skin = useApp((s) => s.skin);
   const [pt, setPt] = useState<number | null>(null);
+  /** cartão na metade oposta ao ponto, para nunca cobri-lo */
+  const [cardTop, setCardTop] = useState(false);
   const [showLabels] = useState(true);
   const a = entry.analysis;
   const selected = a.measurements.find((m) => m.id === selectedId) ?? null;
@@ -38,7 +40,9 @@ export function FaceViewer({ entry, showAnalysis, editHairline, testId, compact 
       }}
       onTap={(p, v) => {
         if (!showAnalysis || !Number.isFinite(a.landmarks[0])) return;
-        setPt(hitKeyPoint(a, p, 16 / v.scale));
+        const hit = hitKeyPoint(a, p, 16 / v.scale);
+        setPt(hit);
+        if (hit !== null) setCardTop(a.landmarks[hit * 3 + 1] * v.scale + v.ty > v.cssH / 2);
       }}
       onDrag={(p: Vec2, phase) => {
         if (!editHairline || entry.view !== 'frontal') return false;
@@ -59,7 +63,7 @@ export function FaceViewer({ entry, showAnalysis, editHairline, testId, compact 
       }}
     >
       {info && showAnalysis && (
-        <div className="point-card" data-testid="point-card" onPointerDown={(e) => e.stopPropagation()}>
+        <div className="point-card" style={cardTop ? { top: 10, bottom: 'auto' } : undefined} data-testid="point-card" onPointerDown={(e) => e.stopPropagation()}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <strong>{info.name}</strong>
             <button className="btn sm ghost" onClick={() => setPt(null)} aria-label="Fechar">×</button>

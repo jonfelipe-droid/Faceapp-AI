@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'off',
+    actionTimeout: 20_000,
     launchOptions: {
       args: [
         '--use-fake-ui-for-media-stream',
