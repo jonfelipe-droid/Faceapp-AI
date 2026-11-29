@@ -1,0 +1,222 @@
+[
+ {
+  "proc": "chin.projection=1",
+  "geoPx": 2049,
+  "geoPctFace": 2.88,
+  "geoMax": 54,
+  "fullPx": 2142,
+  "fullPctFace": 3.01,
+  "fullMax": 54,
+  "fullMean": 13.7
+ },
+ {
+  "proc": "chin.length=1",
+  "geoPx": 3562,
+  "geoPctFace": 5,
+  "geoMax": 66,
+  "fullPx": 3623,
+  "fullPctFace": 5.08,
+  "fullMax": 66,
+  "fullMean": 16.1
+ },
+ {
+  "proc": "jaw.intensity=1",
+  "geoPx": 2957,
+  "geoPctFace": 4.15,
+  "geoMax": 118,
+  "fullPx": 3388,
+  "fullPctFace": 4.75,
+  "fullMax": 118,
+  "fullMean": 19.3
+ },
+ {
+  "proc": "jaw.angle=1",
+  "geoPx": 2213,
+  "geoPctFace": 3.11,
+  "geoMax": 134,
+  "fullPx": 2755,
+  "fullPctFace": 3.87,
+  "fullMax": 134,
+  "fullMean": 21.1
+ },
+ {
+  "proc": "malar.intensity=1",
+  "geoPx": 1432,
+  "geoPctFace": 2.01,
+  "geoMax": 58,
+  "fullPx": 2535,
+  "fullPctFace": 3.56,
+  "fullMax": 58,
+  "fullMean": 12.4
+ },
+ {
+  "proc": "cheek.volume=-1",
+  "geoPx": 2216,
+  "geoPctFace": 3.11,
+  "geoMax": 49,
+  "fullPx": 3224,
+  "fullPctFace": 4.52,
+  "fullMax": 44,
+  "fullMean": 12.7
+ },
+ {
+  "proc": "cheek.volume=1",
+  "geoPx": 2184,
+  "geoPctFace": 3.06,
+  "geoMax": 48,
+  "fullPx": 2555,
+  "fullPctFace": 3.59,
+  "fullMax": 46,
+  "fullMean": 12.7
+ },
+ {
+  "proc": "lips.upper=1",
+  "geoPx": 1290,
+  "geoPctFace": 1.81,
+  "geoMax": 78,
+  "fullPx": 1290,
+  "fullPctFace": 1.81,
+  "fullMax": 78,
+  "fullMean": 17.4
+ },
+ {
+  "proc": "lips.lower=1",
+  "geoPx": 2028,
+  "geoPctFace": 2.85,
+  "geoMax": 77,
+  "fullPx": 2026,
+  "fullPctFace": 2.84,
+  "fullMax": 77,
+  "fullMean": 19.9
+ },
+ {
+  "proc": "contour.intensity=1",
+  "geoPx": 3046,
+  "geoPctFace": 4.27,
+  "geoMax": 122,
+  "fullPx": 3046,
+  "fullPctFace": 4.27,
+  "fullMax": 122,
+  "fullMean": 22.3
+ },
+ {
+  "proc": "rhinomodel.radix=1",
+  "geoPx": 39,
+  "geoPctFace": 0.05,
+  "geoMax": 18,
+  "fullPx": 39,
+  "fullPctFace": 0.05,
+  "fullMax": 18,
+  "fullMean": 10.2
+ },
+ {
+  "proc": "rhinomodel.tip=1",
+  "geoPx": 55,
+  "geoPctFace": 0.08,
+  "geoMax": 16,
+  "fullPx": 55,
+  "fullPctFace": 0.08,
+  "fullMax": 16,
+  "fullMean": 8.5
+ },
+ {
+  "proc": "rhinomodel.dorsum=1",
+  "geoPx": 1,
+  "geoPctFace": 0,
+  "geoMax": 8,
+  "fullPx": 1,
+  "fullPctFace": 0,
+  "fullMax": 8,
+  "fullMean": 8
+ },
+ {
+  "proc": "rhinoplasty.hump=1",
+  "geoPx": 41,
+  "geoPctFace": 0.06,
+  "geoMax": 11,
+  "fullPx": 41,
+  "fullPctFace": 0.06,
+  "fullMax": 11,
+  "fullMean": 7.9
+ },
+ {
+  "proc": "rhinoplasty.tipProjection=-1",
+  "geoPx": 266,
+  "geoPctFace": 0.37,
+  "geoMax": 37,
+  "fullPx": 266,
+  "fullPctFace": 0.37,
+  "fullMax": 37,
+  "fullMean": 11.3
+ },
+ {
+  "proc": "rhinoplasty.tipProjection=1",
+  "geoPx": 265,
+  "geoPctFace": 0.37,
+  "geoMax": 39,
+  "fullPx": 265,
+  "fullPctFace": 0.37,
+  "fullMax": 39,
+  "fullMean": 11.3
+ },
+ {
+  "proc": "rhinoplasty.tipRotation=-1",
+  "geoPx": 396,
+  "geoPctFace": 0.56,
+  "geoMax": 45,
+  "fullPx": 396,
+  "fullPctFace": 0.56,
+  "fullMax": 45,
+  "fullMean": 12.5
+ },
+ {
+  "proc": "rhinoplasty.tipRotation=1",
+  "geoPx": 395,
+  "geoPctFace": 0.55,
+  "geoMax": 44,
+  "fullPx": 395,
+  "fullPctFace": 0.55,
+  "fullMax": 44,
+  "fullMean": 12.6
+ },
+ {
+  "proc": "rhinoplasty.alar=1",
+  "geoPx": 1171,
+  "geoPctFace": 1.64,
+  "geoMax": 83,
+  "fullPx": 1171,
+  "fullPctFace": 1.64,
+  "fullMax": 83,
+  "fullMean": 18.2
+ },
+ {
+  "proc": "tearTrough.intensity=1",
+  "geoPx": 1,
+  "geoPctFace": 0,
+  "geoMax": 7,
+  "fullPx": 85,
+  "fullPctFace": 0.12,
+  "fullMax": 12,
+  "fullMean": 8.9
+ },
+ {
+  "proc": "lidCheek.intensity=1",
+  "geoPx": 3,
+  "geoPctFace": 0,
+  "geoMax": 7,
+  "fullPx": 39,
+  "fullPctFace": 0.05,
+  "fullMax": 11,
+  "fullMean": 7.6
+ },
+ {
+  "proc": "brow.intensity=1",
+  "geoPx": 1777,
+  "geoPctFace": 2.49,
+  "geoMax": 145,
+  "fullPx": 1777,
+  "fullPctFace": 2.49,
+  "fullMax": 145,
+  "fullMean": 22.5
+ }
+]

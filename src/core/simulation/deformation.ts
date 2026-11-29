@@ -127,6 +127,10 @@ interface Constraint {
   p: number[];
   d: number[];
   isControl: boolean;
+  /** índice do landmark (telemetria) */
+  i?: number;
+  /** deslocamento solicitado no referencial da face, em DIP: [lateral, vertical, projeção] (telemetria) */
+  dip?: [number, number, number];
 }
 
 function mergeConstraints(list: Constraint[], dim: number, tol: number): { pts: number[]; disp: number[] } {
@@ -164,8 +168,8 @@ function opConstraints(out: OpOutput, toPoint: (i: number) => number[], toDisp: 
     sum.set(c.i, [prev[0] + c.d[0], prev[1] + c.d[1], prev[2] + c.d[2]]);
   }
   const res: Constraint[] = [];
-  for (const [i, d] of sum) if (usable(i)) res.push({ p: toPoint(i), d: toDisp(i, d), isControl: true });
-  for (const a of out.anchors) if (!sum.has(a) && usable(a)) res.push({ p: toPoint(a), d: toDisp(a, [0, 0, 0]).map(() => 0), isControl: false });
+  for (const [i, d] of sum) if (usable(i)) res.push({ p: toPoint(i), d: toDisp(i, d), isControl: true, i, dip: d });
+  for (const a of out.anchors) if (!sum.has(a) && usable(a)) res.push({ p: toPoint(a), d: toDisp(a, [0, 0, 0]).map(() => 0), isControl: false, i: a });
   return res;
 }
 
@@ -180,8 +184,22 @@ export interface ResolvedShade {
   ref: number[] | null;
 }
 
+/** Registro por operador (telemetria de diagnóstico; não altera a deformação). */
+export interface OperatorRecord {
+  id: string;
+  radiusDip: number;
+  radiusPx: number;
+  field: RbfField | null;
+  controls: { i: number; p: [number, number]; dPx: [number, number]; dip: [number, number, number] }[];
+  anchors: { i: number; p: [number, number] }[];
+  /** controles que o filtro de visibilidade excluiu (ocultos na vista) */
+  hiddenControls: number[];
+}
+
 export interface Deformation2D {
   fields: RbfField[];
+  /** telemetria por operador */
+  ops: OperatorRecord[];
   shading: ResolvedShade[];
   /** fator global aplicado pela trava de segurança (1 = sem redução) */
   safetyScale: number;
@@ -193,9 +211,10 @@ export interface Deformation2D {
 export function buildDeformation2D(params: SimParams, g: ViewGeom): Deformation2D {
   const outs = activeOutputs(params);
   const fields: RbfField[] = [];
+  const ops: OperatorRecord[] = [];
   const shading: ResolvedShade[] = [];
   let bbox: [number, number, number, number] | null = null;
-  for (const { out } of outs) {
+  for (const { id, out } of outs) {
     const rpx = out.radius * g.ipd3d;
     const cons = opConstraints(
       out,
@@ -203,9 +222,21 @@ export function buildDeformation2D(params: SimParams, g: ViewGeom): Deformation2
       (i, d) => projectDelta(g, faceDelta(g, i, d)),
       (i) => g.visible[i] === 1,
     );
+    const rec: OperatorRecord = {
+      id,
+      radiusDip: out.radius,
+      radiusPx: rpx,
+      field: null,
+      controls: cons.filter((c) => c.isControl).map((c) => ({ i: c.i ?? -1, p: [c.p[0], c.p[1]], dPx: [c.d[0], c.d[1]], dip: c.dip ?? [0, 0, 0] })),
+      anchors: cons.filter((c) => !c.isControl).map((c) => ({ i: c.i ?? -1, p: [c.p[0], c.p[1]] })),
+      hiddenControls: [...new Set(out.controls.map((c) => c.i))].filter((i) => g.visible[i] !== 1),
+    };
+    ops.push(rec);
     if (cons.some((c) => c.isControl && Math.hypot(c.d[0], c.d[1]) > 1e-9)) {
       const { pts, disp } = mergeConstraints(cons, 2, 0.03 * rpx);
-      fields.push(solveRbf(pts, disp, 2, rpx));
+      const field = solveRbf(pts, disp, 2, rpx);
+      rec.field = field;
+      fields.push(field);
       for (const c of cons.filter((c) => c.isControl)) {
         const b: [number, number, number, number] = [c.p[0] - rpx, c.p[1] - rpx, c.p[0] + rpx, c.p[1] + rpx];
         bbox = bbox ? [Math.min(bbox[0], b[0]), Math.min(bbox[1], b[1]), Math.max(bbox[2], b[2]), Math.max(bbox[3], b[3])] : b;
@@ -216,7 +247,7 @@ export function buildDeformation2D(params: SimParams, g: ViewGeom): Deformation2
       if (r) shading.push(r);
     }
   }
-  const def: Deformation2D = { fields, shading, safetyScale: 1, minJacobian: 1, bbox };
+  const def: Deformation2D = { fields, ops, shading, safetyScale: 1, minJacobian: 1, bbox };
   enforceInjective(def, g.ipd3d);
   return def;
 }
