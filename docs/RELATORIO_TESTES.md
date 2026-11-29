@@ -1,16 +1,16 @@
 # Relatório de testes e auditoria — FACEFORM AI
 
 Ambiente: Linux, Node 22, Chromium (Playwright 1.63) headless com WebGL por software (SwiftShader).
-Todos os resultados abaixo vêm de execuções reais (`npm run test:all`). Nenhum resultado foi simulado.
+Todos os resultados abaixo vêm de execuções reais (`npm run test:all`, saída com código 0 em 2026-11-29). Nenhum resultado foi simulado.
 
 ## Resumo
 
 | Etapa | Resultado |
 |---|---|
-| Tipagem (TypeScript strict) | __TSC__ |
-| Testes unitários/integração (Vitest) | __UNIT__ |
-| Build de produção (CSP aplicada) | __BUILD__ |
-| Testes ponta a ponta (Playwright, build de produção) | __E2E__ |
+| Tipagem (TypeScript strict) | Aprovada (sem erros) |
+| Testes unitários/integração (Vitest) | **91/91 aprovados** (8 arquivos) |
+| Build de produção (CSP aplicada) | Aprovado |
+| Testes ponta a ponta (Playwright, build de produção) | **36/36 aprovados** (5,6 min), com zero erros de console e zero requisições externas |
 
 Fixtures: imagens de teste oficiais do MediaPipe (inclusive com landmarks de referência), vistas sintéticas
 com rotação conhecida e um vídeo Y4M de varredura de cabeça para a câmera simulada. Todas são geradas
@@ -49,7 +49,17 @@ Todo teste E2E falha se houver **qualquer erro de console, erro de página ou re
 
 ## Desempenho medido
 
-__PERF__
+Medido em `tests/e2e/performance.spec.ts` (Chromium headless, WebGL por software, sem GPU real):
+
+| Métrica | Valor |
+|---|---|
+| Envio da foto → análise completa (1ª carga: compila WASM, carrega o modelo, 5 passagens TTA, qualidade, medidas, simetria, harmonização, pele) | 10.2 s |
+| Recalcular harmonização (simulação de todos os candidatos) + Skin Intelligence | 303 ms |
+| Renderização do simulador por ajuste de controle (WebGL2) | 4, 3, 7, 2 ms |
+| Precisão dos landmarks vs. referência oficial do MediaPipe | erro médio 1,51 px (NME 0,013) |
+| Incerteza média por ponto (TTA), foto frontal de teste | ±0,8 px |
+
+Dispositivos com GPU real tendem a ser mais rápidos; celulares de entrada podem levar alguns segundos a mais na primeira análise.
 
 ## Bugs encontrados e corrigidos (todos por testes ou inspeção, nesta sessão)
 
@@ -94,3 +104,30 @@ __PERF__
 | Sem erros críticos no console | Todos os E2E falham diante de qualquer erro de console ou de página |
 | Experiência mobile utilizável | 5 tamanhos × 8 telas; correções 19–20 |
 | Privacidade | Zero requisições externas em todos os E2E (inclusive >60 s com o modelo ativo); telemetria de terceiros neutralizada; persistência cifrada e exclusão verificadas |
+
+## Entrega
+
+### Funcionalidades concluídas e comprovadas por testes
+Captura (upload com atribuição por pose, câmera guiada com captura automática, varredura girando a cabeça,
+vídeo enviado, marcação manual de perfil, controle de qualidade, consistência entre ângulos) · Análise em 13
+camadas com zoom, seleção de pontos e 3D · ~30 medidas com proveniência, incerteza, confiança e mm estimados ·
+Simetria decomposta · Motor de harmonização por simulação com mapa de dependências · Simulador com 11
+procedimentos geométricos e 5 controles de pele, 5 modos de comparação, histórico e cenários · Skin
+Intelligence · Future Face (natural e estratégias) · Relatório HTML/JSON/impressão · Consentimento LGPD,
+persistência cifrada opcional, exclusão total, CSP e guarda de saída de rede.
+
+### Funcionalidades ilustrativas (declaradas na interface)
+Efeitos de volume vistos de frente (sombreamento), pele simulada e Future Face. As medidas de perfil vindas da
+foto frontal usam profundidade inferida.
+
+### O que dependeria de modelos ou serviços externos (não incluído, por escolha ou limitação)
+- **Volume real e medidas 3D precisas**: exigiriam sensor de profundidade (ex.: câmera TrueDepth) ou
+  reconstrução multivista densa. Hoje a profundidade é inferida pelo modelo.
+- **Linha do cabelo e pescoço automáticos**: um modelo local de segmentação de cabelo ou de pose
+  cervical tornaria automáticos o terço superior e o ângulo cervicomentoniano (hoje: estimativa heurística ou marcação manual).
+- **Simulação fotorrealista generativa**: exigiria modelos generativos pesados (provavelmente em servidor, com
+  consentimento separado). Foi deliberadamente evitada para preservar privacidade e identidade.
+- **Classificação de lesões de pele**: deliberadamente **não** implementada (sem diagnóstico por foto).
+- **Faixas de referência validadas por população**: exigiriam estudos clínicos. Hoje são faixas da literatura
+  com pesos moderados.
+- **PWA offline e app nativo**: o manifesto já existe; faltam service worker e empacotamento (ex.: Capacitor).

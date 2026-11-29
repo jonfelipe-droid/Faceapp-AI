@@ -71,7 +71,9 @@ tests/unit     Vitest   ·   tests/e2e   Playwright   ·   scripts/   assets e f
 docs/          plano, metodologia, privacidade, relatório de testes
 ```
 
-Documentação: [`docs/PLANO_EXECUCAO.md`](docs/PLANO_EXECUCAO.md) ·
+Situação dos testes (última execução completa): tipagem ✓ · 91/91 unitários ✓ · build ✓ · 36/36 E2E ✓.
+
+Documentação: [`docs/PLANO_EXECUCAO.md`](docs/PLANO_EXECUCAO.md) · [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) ·
 [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md) · [`docs/RELATORIO_TESTES.md`](docs/RELATORIO_TESTES.md)
 
 ## Licenças de terceiros
