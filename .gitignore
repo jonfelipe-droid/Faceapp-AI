@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+public/mediapipe/
+tests/fixtures/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.vite/
