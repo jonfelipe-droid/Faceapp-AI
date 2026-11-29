@@ -163,7 +163,7 @@ export function runHarmony(frontal: ViewAnalysis, profileViews: ViewAnalysis[] =
   const outOfRange = [...base.entries()].filter(([k, m]) => normalizedDeviation(m.value!, referenceFor(k)!) > 0).length;
 
   const opportunities: Opportunity[] = [];
-  for (const proc of PROCEDURES.filter((p) => p.kind === 'geometric')) {
+  for (const proc of PROCEDURES.filter((p) => p.kind === 'geometric' && p.category !== 'aging')) {
     let best: { params: SimParams; delta: number; idc: number; net: number; intensity: number; after: Map<string, Measurement> } | null = null;
     for (const prm of proc.params) {
       const dirs = prm.min < 0 ? [1, -1] : [1];

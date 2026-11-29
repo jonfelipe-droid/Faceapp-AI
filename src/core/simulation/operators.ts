@@ -10,6 +10,7 @@
  * como ILUSTRATIVOS.
  */
 import { mirrorIndex, type RegionId } from '../landmarks/anatomy';
+import { agingStructure } from '../aging/model';
 
 export type SimCategory = 'volume' | 'nose' | 'orbital' | 'skin' | 'aging';
 
@@ -432,6 +433,21 @@ export const PROCEDURES: ProcedureSim[] = [
       radius: 0.3,
       shading: [],
     }),
+  },
+  // ======================= ENVELHECIMENTO (interno ao Future Face) =======================
+  {
+    id: 'aging',
+    label: 'Envelhecimento estrutural (ilustrativo)',
+    category: 'aging',
+    region: 'face',
+    kind: 'geometric',
+    clinical: 'naoInvasivo',
+    summary: 'Tendências estruturais do envelhecimento facial (ilustrativas).',
+    params: [{ id: 'decades', label: 'Décadas efetivas', min: 0, max: 2.6, step: 0.05, default: 0 }],
+    illustrative: true,
+    limitations: ['Projeção ilustrativa; não é previsão individual.'],
+    secondary: [],
+    build: ({ decades = 0 }) => agingStructure(decades),
   },
   // ======================= PELE (shader) =======================
   {

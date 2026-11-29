@@ -120,3 +120,37 @@ describe('operadores anatômicos (cada parâmetro no extremo)', () => {
     expect(get(hump, 'nasolabialAngleEst')).toBeGreaterThan(get(before, 'nasolabialAngleEst'));
   });
 });
+
+import { buildAgingScenario } from '../../src/core/aging/model';
+describe('Future Face (envelhecimento ilustrativo)', () => {
+  const lm = detection.landmarks;
+  const mv = (dec: number) => deformLandmarks2D(lm, buildDeformation2D({ aging: { decades: dec } }, g));
+  it('+20 anos (ritmo máximo) não dobra a malha e preserva os olhos', () => {
+    const def = buildDeformation2D({ aging: { decades: 2.6 } }, g);
+    expect(def.safetyScale).toBe(1);
+    expect(def.minJacobian).toBeGreaterThan(MIN_JACOBIAN);
+  });
+  it('tendências estruturais na direção esperada e monotônicas no tempo', () => {
+    const a10 = mv(1), a20 = mv(2);
+    expect(a10[117 * 3 + 1]).toBeGreaterThan(lm[117 * 3 + 1]); // malar desce
+    expect(a20[117 * 3 + 1]).toBeGreaterThan(a10[117 * 3 + 1]);
+    expect(a20[149 * 3 + 1]).toBeGreaterThan(lm[149 * 3 + 1]); // jowl desce
+    const lipH = (x: Float64Array) => x[14 * 3 + 1] - x[13 * 3 + 1] + (x[17 * 3 + 1] - x[0 * 3 + 1]);
+    expect(lipH(a20)).toBeLessThan(lipH(lm)); // vermelhão afina
+  });
+  it('estratégia conservadora reduz só o componente de pele; estrutura igual', () => {
+    const f = { age: 45, sun: 'moderada' as const, smoking: false };
+    const none = buildAgingScenario(15, f, 'none');
+    const cons = buildAgingScenario(15, f, 'conservative');
+    expect(cons.structural).toBe(none.structural);
+    expect(Math.abs(cons.skin.wrinkles)).toBeLessThan(Math.abs(none.skin.wrinkles));
+    expect(cons.notes.join(' ')).toMatch(/Não altera o envelhecimento estrutural/);
+    expect(buildAgingScenario(0, f, 'none').structural).toBe(0);
+  });
+  it('fatores informados modulam a projeção e as notas avisam que não é previsão', () => {
+    const base = buildAgingScenario(10, { age: 45, sun: 'moderada', smoking: false }, 'none');
+    const sun = buildAgingScenario(10, { age: 45, sun: 'alta', smoking: true }, 'none');
+    expect(Math.abs(sun.skin.spots)).toBeGreaterThan(Math.abs(base.skin.spots));
+    expect(base.notes.join(' ')).toMatch(/não é previsão médica individual/);
+  });
+});
