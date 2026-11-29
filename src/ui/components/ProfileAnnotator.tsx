@@ -2,7 +2,7 @@
  * Marcação manual de pontos de perfil. Pontos marcados têm proveniência 'manual' e prevalecem sobre
  * os detectados. Também é o único caminho para medidas fora da malha (ex.: ângulo cervicomentoniano).
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ManualPoint } from '../../core/analysis/measurements';
 import type { Vec2 } from '../../core/types';
 import { ImageStage, type StageHandle } from './ImageStage';
@@ -35,6 +35,13 @@ export function ProfileAnnotator({ canvas, initial, onSave, onCancel }: Props) {
   const [cur, setCur] = useState(firstMissing < 0 ? 0 : firstMissing);
   const dragging = useRef<string | null>(null);
   const stage = useRef<StageHandle>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // abre já visível (o painel aparece abaixo dos espaços de vista)
+  // corpo em bloco: em navegadores recentes scrollIntoView() retorna uma Promise, que o React
+  // trataria como função de limpeza (erro ao desmontar)
+  useEffect(() => {
+    root.current?.scrollIntoView({ block: 'start' });
+  }, []);
   const place = (p: Vec2) => {
     const key = PROFILE_POINTS[cur].key;
     setPts((s) => ({ ...s, [key]: { point: p, provenance: 'manual', confidence: 0.8 } }));
@@ -42,7 +49,7 @@ export function ProfileAnnotator({ canvas, initial, onSave, onCancel }: Props) {
     if (next >= 0) setCur(next);
   };
   return (
-    <div className="card stack" data-testid="profile-annotator">
+    <div ref={root} className="card stack" data-testid="profile-annotator">
       <div className="card-title">
         <h3>Marcação manual do perfil</h3>
         <span className="chip accent">Proveniência: manual</span>

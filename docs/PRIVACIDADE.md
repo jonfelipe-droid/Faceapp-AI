@@ -20,9 +20,25 @@ Não existe servidor do FACEFORM que receba imagens ou medidas.
 - **Direitos do titular** (art. 18): acesso (telas e relatório), correção (marcação manual), eliminação (exclusão individual ou total), portabilidade (exportação JSON) e revogação do consentimento (tela Privacidade).
 - Público: o app pede confirmação de maioridade (18+).
 
+## Achado de auditoria: telemetria da biblioteca de visão
+
+A biblioteca `@mediapipe/tasks-vision` cria, ao iniciar o modelo e **sem opção pública de desativação**, uma
+sessão de telemetria. Ela tenta enviar estatísticas de uso (tipo de tarefa, modo de execução, contagens e
+latências de inferência) a cada 60 s para `https://odml.pa.googleapis.com/v1/log`. O achado veio de um
+teste E2E longo, que acusou a violação da CSP.
+
+- A **CSP já bloqueava** o envio: nenhum dado saiu.
+- Foi adicionada uma **guarda de saída de rede** (`src/app/egressGuard.ts`), instalada antes de qualquer
+  biblioteca. Ela recusa localmente qualquer `fetch`, XHR ou `sendBeacon` para outra origem, então a requisição
+  nem é tentada. O *logger* da biblioteca recebe a falha e desliga o próprio temporizador. O bloqueio é
+  registrado de forma transparente no console (nível informativo).
+- O teste `tests/e2e/egress.spec.ts` mantém o app ativo por mais de 60 s e comprova: zero requisições
+  externas, nenhuma violação de CSP e a tentativa interceptada.
+
 ## Medidas técnicas (verificadas por testes)
 
 - **CSP** no build: `connect-src 'self' blob: data:`. O navegador bloqueia envio para outras origens. Os testes E2E falham se houver qualquer requisição externa.
+- **Guarda de saída de rede** (defesa em profundidade) — ver acima.
 - Modelo e runtime de visão servidos pelo próprio app (sem CDN).
 - Persistência cifrada. Um teste confirma que o registro gravado não contém texto claro, e outro que a exclusão total apaga o banco e a chave.
 - Exportações são sempre iniciadas pelo usuário. Fotos só entram no relatório se ele marcar a opção. O HTML exportado tem CSP própria e nenhum script.

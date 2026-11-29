@@ -110,7 +110,9 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
     fit();
   }, [imgW, imgH, fit]);
 
-  useEffect(() => paint());
+  useEffect(() => {
+    paint();
+  });
 
   const toImage = useCallback((clientX: number, clientY: number): Vec2 => {
     const r = wrap.current!.getBoundingClientRect();

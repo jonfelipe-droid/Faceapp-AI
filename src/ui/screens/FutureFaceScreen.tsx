@@ -61,7 +61,9 @@ export function FutureFaceScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setup, years, aging, mode, simParams]);
 
-  useEffect(() => stage.current?.redraw(), [out, split]);
+  useEffect(() => {
+    stage.current?.redraw();
+  }, [out, split]);
 
   if (!fr) return <NeedFrontal what="O Future Face" />;
   if (!setup) return <div className="notice">A captura frontal não tem detecção facial.</div>;
