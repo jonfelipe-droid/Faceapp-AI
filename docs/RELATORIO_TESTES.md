@@ -1,16 +1,18 @@
 # Relatório de testes e auditoria — FACEFORM AI
 
 Ambiente: Linux, Node 22, Chromium (Playwright 1.63) headless com WebGL por software (SwiftShader).
-Todos os resultados abaixo vêm de execuções reais (`npm run test:all`, saída com código 0 em 2026-11-29). Nenhum resultado foi simulado.
+Todos os resultados abaixo vêm de execuções reais (tipagem, Vitest, build e Playwright, todos com saída 0 em 2026-11-30). Nenhum resultado foi simulado.
 
 ## Resumo
 
 | Etapa | Resultado |
 |---|---|
 | Tipagem (TypeScript strict) | Aprovada (sem erros) |
-| Testes unitários/integração (Vitest) | **91/91 aprovados** (8 arquivos) |
+| Testes unitários/integração (Vitest) | **338/338 aprovados** (13 arquivos; 91 antes da Missão 02) |
 | Build de produção (CSP aplicada) | Aprovado |
-| Testes ponta a ponta (Playwright, build de produção) | **36/36 aprovados** (5,6 min), com zero erros de console e zero requisições externas |
+| Testes ponta a ponta (Playwright, build de produção) | **56/56 aprovados** (10,5 min; 36 antes da Missão 02), com zero erros de console e zero requisições externas |
+
+> A Missão de Engenharia 02 acrescentou testes de calibração, operadores, progressão 0/25/50/75/100% (pixels e geometria), réguas com toque real e modo de diagnóstico; detalhes em `docs/missao-02/RELATORIO_TECNICO.md`.
 
 Fixtures: imagens de teste oficiais do MediaPipe (inclusive com landmarks de referência), vistas sintéticas
 com rotação conhecida e um vídeo Y4M de varredura de cabeça para a câmera simulada. Todas são geradas

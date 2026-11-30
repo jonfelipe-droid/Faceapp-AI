@@ -71,10 +71,16 @@ tests/unit     Vitest   ·   tests/e2e   Playwright   ·   scripts/   assets e f
 docs/          plano, metodologia, privacidade, relatório de testes
 ```
 
-Situação dos testes (última execução completa): tipagem ✓ · 91/91 unitários ✓ · build ✓ · 36/36 E2E ✓.
+Situação dos testes (última execução completa): tipagem ✓ · 338/338 unitários ✓ · build ✓ · 56/56 E2E ✓.
 
 Documentação: [`docs/PLANO_EXECUCAO.md`](docs/PLANO_EXECUCAO.md) · [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) ·
 [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md) · [`docs/RELATORIO_TESTES.md`](docs/RELATORIO_TESTES.md)
+
+**Missão de Engenharia 02** (calibração anatômica, motores de deformação, réguas estáveis no celular): relatório em
+[`docs/missao-02/RELATORIO_TECNICO.md`](docs/missao-02/RELATORIO_TECNICO.md) e fases A–F em `docs/missao-02/`.
+**Modo de diagnóstico (desenvolvimento):** abra o app com `?diag=1` (ex.: `/?diag=1#/simulador`) para ver landmarks, âncoras, controles,
+vetores, raios e malhas, métricas por operador e exportar um JSON **sem fotos**. Desativado por padrão.
+"100%" nos controles é o limite superior da faixa de simulação definida — não são milímetros e não há validação clínica.
 
 ## Licenças de terceiros
 
