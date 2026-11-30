@@ -1,0 +1,22 @@
+# Publicação estática do FACEFORM AI: nada roda no servidor; a análise acontece no navegador do usuário.
+# O roteamento é por hash (#/rota), então não há regras de redirecionamento.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# A câmera exige HTTPS (a Netlify serve tudo por HTTPS). O app não envia dados para fora; a CSP está no index.html do build.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
+
+# arquivos com hash no nome podem ser guardados por muito tempo
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
