@@ -14,7 +14,8 @@ import { computeMeasurements, type Measurement } from '../analysis/measurements'
 import { estimatedProfileFromFrontal, type ViewAnalysis } from '../analysis/analyzeView';
 import { REGION_LABEL, type RegionId } from '../landmarks/anatomy';
 import { deformFrontalized3D, makeViewGeom, toViewOrientation, type ViewGeom } from '../simulation/deformation';
-import { PROCEDURE_BY_ID, PROCEDURES, type SimParams } from '../simulation/operators';
+import { buildCalibrated } from '../simulation/calibration';
+import { PROCEDURES, type SimParams } from '../simulation/operators';
 import { ALTERNATIVES, DEPENDENCIES, type Alternative, type ClinicalCategory } from './catalog';
 import { normalizedDeviation, referenceFor, referenceStatus, WHY } from './references';
 
@@ -119,8 +120,7 @@ function evaluate(ctx: Ctx, params: SimParams): Measurement[] {
   for (const s of fr.measurements.filter((m) => m.group === 'surface' && m.value !== null)) {
     let v = s.value!;
     for (const [id, p] of Object.entries(params)) {
-      const def = PROCEDURE_BY_ID[id];
-      const eff = def?.build?.(p).surface?.[s.id as 'infraorbitalShadow' | 'nasolabialShadow'];
+      const eff = buildCalibrated(id, p)?.surface?.[s.id as 'infraorbitalShadow' | 'nasolabialShadow'];
       if (eff) v = v + (1 - v) * Math.min(1, eff);
     }
     out.push({ ...s, value: v });

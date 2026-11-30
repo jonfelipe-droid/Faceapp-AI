@@ -6,10 +6,11 @@
  *  - pontos ocultos (lado oposto em vistas giradas) são excluídos;
  *  - trava de segurança: se o jacobiano indicar dobra (det < 0,35), a intensidade global é reduzida.
  */
-import { mat3MulVec, type Mat3 } from '../geometry/matrix';
+import { eulerFromRotation, mat3MulVec, type Mat3 } from '../geometry/matrix';
 import { FACE_TRIANGLES } from '../landmarks/canonicalMesh';
 import { LANDMARK_COUNT, type LandmarkArray } from '../types';
 import { evalRbf, jacobianRbf2, solveRbf, type RbfField } from './rbf';
+import { buildCalibrated } from './calibration';
 import { PROCEDURE_BY_ID, type OpOutput, type ShadeSpec, type SimParams } from './operators';
 
 export interface ViewGeom {
@@ -28,6 +29,28 @@ export interface ViewGeom {
 }
 
 const IDENTITY: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+
+/**
+ * Componente z da normal (voltada à câmera) acima da qual um vértice é considerado visível, por giro da
+ * cabeça. Em vistas QUASE FRONTAIS (|giro| ≤ 15°) as duas silhuetas são visíveis: limiar levemente
+ * negativo, senão um lado do contorno era descartado e a simulação ficava assimétrica. Em vistas
+ * giradas (|giro| ≥ 35°) o lado oposto está de fato oculto: limiar positivo. Interpolação linear entre os dois.
+ */
+export function visibleNormalThreshold(yawDeg: number): number {
+  const y = Math.abs(yawDeg);
+  if (y <= 15) return -0.15;
+  if (y >= 35) return 0.08;
+  return -0.15 + ((y - 15) / 20) * 0.23;
+}
+/**
+ * Porta de profundidade das âncoras: uma âncora (deslocamento zero) NÃO é aplicada contra um controle
+ * quando, na imagem 2D, está a menos de GATE_XY_DIP dele mas ATRÁS dele por mais de GATE_Z_DIP em
+ * profundidade (outra camada da superfície, ex.: o olho e a comissura do lado oposto numa vista
+ * oblíqua). Um campo 2D não representa duas camadas: ancorar esse par gerava dobra e a trava de
+ * segurança cortava o efeito pela metade.
+ */
+export const GATE_XY_DIP = 0.08;
+export const GATE_Z_DIP = 0.25;
 
 function rotateTo(R: Mat3, lm: LandmarkArray, inverse: boolean): LandmarkArray {
   let cx = 0, cy = 0, cz = 0;
@@ -90,10 +113,11 @@ export function makeViewGeom(lm: LandmarkArray, R: Mat3 | null, frontalized?: La
   }
   const visible = new Uint8Array(LANDMARK_COUNT).fill(1);
   if (R) {
+    const thr = visibleNormalThreshold(eulerFromRotation(rot).yaw);
     const nrm = vertexNormalsGL(f);
     for (let i = 0; i < 468; i++) {
       const v = mat3MulVec(rot, [nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]]);
-      visible[i] = v[2] > 0.08 ? 1 : 0;
+      visible[i] = v[2] > thr ? 1 : 0;
     }
     for (let i = 468; i < LANDMARK_COUNT; i++) visible[i] = visible[i < 473 ? 159 : 386];
   }
@@ -106,7 +130,8 @@ export function activeOutputs(params: SimParams): { id: string; out: OpOutput }[
     const def = PROCEDURE_BY_ID[id];
     if (!def?.build) continue;
     if (Object.values(p).every((v) => Math.abs(v) < 1e-6)) continue;
-    res.push({ id, out: def.build(p) });
+    // calibração individual por parâmetro (curva s(t)=t^γ e ganho) aplicada antes do operador
+    res.push({ id, out: buildCalibrated(id, p)! });
   }
   return res;
 }
@@ -192,8 +217,10 @@ export interface OperatorRecord {
   field: RbfField | null;
   controls: { i: number; p: [number, number]; dPx: [number, number]; dip: [number, number, number] }[];
   anchors: { i: number; p: [number, number] }[];
-  /** controles que o filtro de visibilidade excluiu (ocultos na vista) */
+  /** controles COM deslocamento que o filtro de visibilidade excluiu (ocultos na vista) */
   hiddenControls: number[];
+  /** âncoras descartadas pela porta de profundidade (outra camada da superfície) */
+  gatedAnchors: number[];
 }
 
 export interface Deformation2D {
@@ -216,12 +243,27 @@ export function buildDeformation2D(params: SimParams, g: ViewGeom): Deformation2
   let bbox: [number, number, number, number] | null = null;
   for (const { id, out } of outs) {
     const rpx = out.radius * g.ipd3d;
-    const cons = opConstraints(
+    const allCons = opConstraints(
       out,
       (i) => [g.lm[i * 3], g.lm[i * 3 + 1]],
       (i, d) => projectDelta(g, faceDelta(g, i, d)),
       (i) => g.visible[i] === 1,
     );
+    // porta de profundidade das âncoras (ver GATE_*): só em vistas giradas; na frontal é inócua
+    const moving = allCons.filter((c) => c.isControl && Math.hypot(c.d[0], c.d[1]) > 1e-9);
+    const gated: number[] = [];
+    const cons = allCons.filter((c) => {
+      if (c.isControl || c.i === undefined) return true;
+      const za = g.lm[c.i * 3 + 2];
+      for (const m of moving) {
+        if (Math.hypot(c.p[0] - m.p[0], c.p[1] - m.p[1]) > GATE_XY_DIP * g.ipd3d) continue;
+        if (g.lm[(m.i ?? 0) * 3 + 2] + GATE_Z_DIP * g.ipd3d < za) {
+          gated.push(c.i);
+          return false;
+        }
+      }
+      return true;
+    });
     const rec: OperatorRecord = {
       id,
       radiusDip: out.radius,
@@ -229,7 +271,8 @@ export function buildDeformation2D(params: SimParams, g: ViewGeom): Deformation2
       field: null,
       controls: cons.filter((c) => c.isControl).map((c) => ({ i: c.i ?? -1, p: [c.p[0], c.p[1]], dPx: [c.d[0], c.d[1]], dip: c.dip ?? [0, 0, 0] })),
       anchors: cons.filter((c) => !c.isControl).map((c) => ({ i: c.i ?? -1, p: [c.p[0], c.p[1]] })),
-      hiddenControls: [...new Set(out.controls.map((c) => c.i))].filter((i) => g.visible[i] !== 1),
+      hiddenControls: [...new Set(out.controls.filter((c) => Math.hypot(c.d[0], c.d[1], c.d[2]) > 1e-9).map((c) => c.i))].filter((i) => g.visible[i] !== 1),
+      gatedAnchors: gated,
     };
     ops.push(rec);
     if (cons.some((c) => c.isControl && Math.hypot(c.d[0], c.d[1]) > 1e-9)) {

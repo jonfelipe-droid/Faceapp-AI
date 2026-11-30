@@ -28,6 +28,9 @@ export interface ControlDiag {
   appliedMagPx: number;
   /** componente aplicada ao longo da direção solicitada ÷ solicitada (1 = fiel; <1 = diluída por âncoras/vizinhos) */
   fidelity: number;
+  /** o ponto está a menos de 3% do raio de outro ponto de restrição e foi FUNDIDO com ele (média), por desenho —
+   *  evita rasgar regiões que se tocam (ex.: estômio superior e inferior com a boca fechada) */
+  merged: boolean;
   nearestAnchor: { index: number; name: string; distDip: number } | null;
 }
 
@@ -41,8 +44,10 @@ export interface OperatorDiag {
   radiusPx: number;
   /** menor distância controle→âncora (DIP): valores muito pequenos geram gradientes fortes e diluição */
   minControlAnchorDip: number | null;
-  /** pior fidelidade entre os controles (menor valor) */
+  /** pior fidelidade entre os controles NÃO fundidos (menor valor) */
   minFidelity: number | null;
+  /** controles ativos fundidos com um vizinho coincidente (ver ControlDiag.merged) */
+  mergedControls: number;
   /** maior deslocamento solicitado entre os controles (px / DIP) */
   maxRequestedPx: number;
   maxRequestedDip: number;
@@ -83,6 +88,8 @@ export function diagnoseDeformation(def: Deformation2D, g: ViewGeom): Deformatio
   const warnings: string[] = [];
   const operators: OperatorDiag[] = def.ops.map((op) => {
     const out = new Float64Array(2);
+    const tol = 0.03 * op.radiusPx;
+    const others = [...op.controls.map((c) => ({ i: c.i, p: c.p })), ...op.anchors];
     const controls: ControlDiag[] = op.controls.map((c) => {
       out.fill(0);
       if (op.field) evalRbf(op.field, c.p, out);
@@ -104,10 +111,12 @@ export function diagnoseDeformation(def: Deformation2D, g: ViewGeom): Deformatio
         appliedPx: [ax, ay],
         appliedMagPx: am,
         fidelity: fid,
+        merged: others.some((o) => o.i !== c.i && Math.hypot(o.p[0] - c.p[0], o.p[1] - c.p[1]) < tol),
         nearestAnchor: near,
       };
     });
     const active = controls.filter((c) => c.requestedMagPx > 1e-9);
+    const isolated = active.filter((c) => !c.merged);
     let fMax = 0;
     if (op.field && def.bbox) fMax = fieldMax(op.field, def.bbox, Math.max(1, ipd / 40), sc);
     const od: OperatorDiag = {
@@ -119,7 +128,8 @@ export function diagnoseDeformation(def: Deformation2D, g: ViewGeom): Deformatio
       radiusDip: op.radiusDip,
       radiusPx: op.radiusPx,
       minControlAnchorDip: active.length ? Math.min(...active.map((c) => c.nearestAnchor?.distDip ?? Infinity)) : null,
-      minFidelity: active.length ? Math.min(...active.map((c) => c.fidelity)) : null,
+      minFidelity: isolated.length ? Math.min(...isolated.map((c) => c.fidelity)) : null,
+      mergedControls: active.length - isolated.length,
       maxRequestedPx: Math.max(0, ...controls.map((c) => c.requestedMagPx)),
       maxRequestedDip: Math.max(0, ...controls.map((c) => c.requestedMagPx / ipd)),
       fieldMaxPx: fMax,

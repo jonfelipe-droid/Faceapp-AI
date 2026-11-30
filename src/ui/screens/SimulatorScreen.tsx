@@ -79,7 +79,11 @@ function ProcedureCard({ p, params }: { p: ProcedureSim; params: SimParams }) {
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <strong className="small">{p.label}</strong>
         <span className="row" style={{ gap: 4 }}>
-          {p.illustrative && <span className="chip warn tiny">Ilustrativo</span>}
+          {p.illustrative ? (
+            <span className="chip warn tiny" title="Representa volume por luz e sombra ou pele; não é deslocamento anatômico validado.">Ilustrativo</span>
+          ) : (
+            <span className="chip info tiny" title="Deslocamento geométrico do seu próprio rosto, ancorado em pontos anatômicos. Não tem validação clínica.">Geometria</span>
+          )}
           {p.clinical === 'cirurgico' && <span className="chip bad tiny">Cirúrgico</span>}
         </span>
       </div>
@@ -299,6 +303,9 @@ export function SimulatorScreen() {
             {(['volume', 'nose', 'orbital', 'skin'] as SimCategory[]).map((c) => (
               <button key={c} role="tab" aria-pressed={cat === c} onClick={() => setCat(c)} data-testid={`cat-${c}`}>{CATEGORY_LABEL[c]}</button>
             ))}
+          </div>
+          <div className="tiny muted" data-testid="validation-legend">
+            <strong>100% = limite superior da faixa de simulação</strong> definida para cada procedimento — não é quantidade de produto, de milímetros nem previsão de resultado. <strong>Geometria</strong>: deslocamento anatômico do seu rosto. <strong>Ilustrativo</strong>: luz/sombra ou pele. <strong>Nenhuma simulação possui validação clínica.</strong>
           </div>
           {cat === 'nose' && <div className="notice tiny">Rinomodelação (preenchimento) só ACRESCENTA volume e não substitui a rinoplastia; reduções de giba, largura ou ponta exigem cirurgia.</div>}
           {PROCEDURES.filter((p) => p.category === cat).map((p) => <ProcedureCard key={p.id} p={p} params={params} />)}
