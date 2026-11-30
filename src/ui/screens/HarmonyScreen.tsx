@@ -43,7 +43,7 @@ export function DependencyMap({ highlight }: { highlight?: RegionId | null }) {
       {active && (
         <div className="stack" style={{ gap: 4 }}>
           {edges.filter((e) => e.from === active || e.to === active).map((e, k) => (
-            <div key={k} className="small"><strong>{REGION_LABEL[e.from]}</strong> → {REGION_LABEL[e.to]}: <span className="muted">{e.relation}</span></div>
+            <div key={k} className="small"><strong>{REGION_LABEL[e.from]}</strong> → {REGION_LABEL[e.to]}: <span className="muted">{e.relation}</span>{e.weight !== undefined && <span className="chip tiny info" style={{ marginLeft: 6 }} title="Fração do efeito do procedimento de origem transmitida a esta região">peso {e.weight.toFixed(2).replace('.', ',')} · {e.mechanism}</span>}</div>
           ))}
         </div>
       )}

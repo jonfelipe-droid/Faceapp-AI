@@ -1,0 +1,939 @@
+{
+ "aviso": "DIP = distância interpupilar do próprio rosto (escala relativa). Sem fotos nem coordenadas absolutas.",
+ "tolerancia": {
+  "visiveis": 0.012,
+  "sobreposicaoProfundidade": 0.045
+ },
+ "linhas": [
+  {
+   "view": "frontal",
+   "procedimento": "chin",
+   "parametro": "projection",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0006,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.792,
+   "modelo": [
+    "deslocamento",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "chin",
+   "parametro": "length",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.002,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.74,
+   "modelo": [
+    "deslocamento",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "jaw",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0069,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.812,
+   "modelo": [
+    "contorno",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "jaw",
+   "parametro": "angle",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.007,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.836,
+   "modelo": [
+    "contorno",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "malar",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0007,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.762,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0003,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.784,
+   "modelo": [
+    "aumentoVolume",
+    "reducaoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0003,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.774,
+   "modelo": [
+    "aumentoVolume",
+    "reducaoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "lips",
+   "parametro": "upper",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0004,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.767,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "lips",
+   "parametro": "lower",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.406,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "contour",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.627,
+   "modelo": [
+    "contorno",
+    "reducaoVolume"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinomodel",
+   "parametro": "radix",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0006,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.923,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinomodel",
+   "parametro": "tip",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0005,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.766,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinomodel",
+   "parametro": "dorsum",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.946,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinoplasty",
+   "parametro": "hump",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.892,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.001,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.534,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.001,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.905,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0013,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.796,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0013,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.542,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "rhinoplasty",
+   "parametro": "alar",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0019,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.506,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "tearTrough",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.948,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "lidCheek",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.935,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "frontal",
+   "procedimento": "brow",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.517,
+   "modelo": [
+    "deslocamento"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "chin",
+   "parametro": "projection",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0017,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0006,
+   "trava": 1,
+   "jacobianoMin": 0.702,
+   "modelo": [
+    "deslocamento",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "chin",
+   "parametro": "length",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0018,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0004,
+   "trava": 1,
+   "jacobianoMin": 0.747,
+   "modelo": [
+    "deslocamento",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "jaw",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.902,
+   "modelo": [
+    "contorno",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "jaw",
+   "parametro": "angle",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.894,
+   "modelo": [
+    "contorno",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "malar",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0006,
+   "trava": 0.772,
+   "jacobianoMin": 0.35,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0087,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0088,
+   "trava": 1,
+   "jacobianoMin": 0.86,
+   "modelo": [
+    "aumentoVolume",
+    "reducaoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0087,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0088,
+   "trava": 1,
+   "jacobianoMin": 0.915,
+   "modelo": [
+    "aumentoVolume",
+    "reducaoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "lips",
+   "parametro": "upper",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0005,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0216,
+   "trava": 0.63,
+   "jacobianoMin": 0.35,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "lips",
+   "parametro": "lower",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0005,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0126,
+   "trava": 1,
+   "jacobianoMin": 0.476,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "contour",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.914,
+   "modelo": [
+    "contorno",
+    "reducaoVolume"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinomodel",
+   "parametro": "radix",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0031,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0386,
+   "trava": 1,
+   "jacobianoMin": 0.693,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinomodel",
+   "parametro": "tip",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.772,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinomodel",
+   "parametro": "dorsum",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0076,
+   "trava": 1,
+   "jacobianoMin": 0.847,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinoplasty",
+   "parametro": "hump",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0058,
+   "trava": 1,
+   "jacobianoMin": 0.716,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0003,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0003,
+   "trava": 1,
+   "jacobianoMin": 0.74,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0003,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0003,
+   "trava": 1,
+   "jacobianoMin": 0.696,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0005,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0009,
+   "trava": 1,
+   "jacobianoMin": 0.795,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0005,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0009,
+   "trava": 1,
+   "jacobianoMin": 0.804,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "rhinoplasty",
+   "parametro": "alar",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0245,
+   "trava": 1,
+   "jacobianoMin": 0.846,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "tearTrough",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0091,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.859,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "lidCheek",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.01,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0001,
+   "trava": 1,
+   "jacobianoMin": 0.837,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua+45",
+   "procedimento": "brow",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0001,
+   "trava": 1,
+   "jacobianoMin": 0.49,
+   "modelo": [
+    "deslocamento"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "chin",
+   "parametro": "projection",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0012,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0002,
+   "trava": 1,
+   "jacobianoMin": 0.693,
+   "modelo": [
+    "deslocamento",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "chin",
+   "parametro": "length",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0027,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0004,
+   "trava": 1,
+   "jacobianoMin": 0.741,
+   "modelo": [
+    "deslocamento",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "jaw",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.889,
+   "modelo": [
+    "contorno",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "jaw",
+   "parametro": "angle",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.887,
+   "modelo": [
+    "contorno",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "malar",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0004,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0005,
+   "trava": 1,
+   "jacobianoMin": 0.829,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0008,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0042,
+   "trava": 1,
+   "jacobianoMin": 0.695,
+   "modelo": [
+    "aumentoVolume",
+    "reducaoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0006,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0033,
+   "trava": 0.782,
+   "jacobianoMin": 0.35,
+   "modelo": [
+    "aumentoVolume",
+    "reducaoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "lips",
+   "parametro": "upper",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0058,
+   "trava": 1,
+   "jacobianoMin": 0.515,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "lips",
+   "parametro": "lower",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0061,
+   "trava": 1,
+   "jacobianoMin": 0.46,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "contour",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.905,
+   "modelo": [
+    "contorno",
+    "reducaoVolume"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinomodel",
+   "parametro": "radix",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0017,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0181,
+   "trava": 1,
+   "jacobianoMin": 0.433,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinomodel",
+   "parametro": "tip",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0001,
+   "trava": 1,
+   "jacobianoMin": 0.796,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinomodel",
+   "parametro": "dorsum",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0127,
+   "trava": 1,
+   "jacobianoMin": 0.871,
+   "modelo": [
+    "aumentoVolume"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinoplasty",
+   "parametro": "hump",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0134,
+   "trava": 1,
+   "jacobianoMin": 0.748,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0005,
+   "trava": 1,
+   "jacobianoMin": 0.72,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0005,
+   "trava": 1,
+   "jacobianoMin": 0.398,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0016,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0018,
+   "trava": 1,
+   "jacobianoMin": 0.565,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": -1,
+   "fixosMaxDipVisiveis": 0.0016,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0018,
+   "trava": 1,
+   "jacobianoMin": 0.728,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "rhinoplasty",
+   "parametro": "alar",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0029,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0106,
+   "trava": 1,
+   "jacobianoMin": 0.701,
+   "modelo": [
+    "deslocamento",
+    "reducaoVolume",
+    "contorno"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "tearTrough",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0116,
+   "fixosMaxDipSobreposicaoProfundidade": 0,
+   "trava": 1,
+   "jacobianoMin": 0.877,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "lidCheek",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0002,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0003,
+   "trava": 1,
+   "jacobianoMin": 0.86,
+   "modelo": [
+    "aumentoVolume",
+    "luzSombra"
+   ]
+  },
+  {
+   "view": "obliqua-45",
+   "procedimento": "brow",
+   "parametro": "intensity",
+   "valor": 1,
+   "fixosMaxDipVisiveis": 0.0001,
+   "fixosMaxDipSobreposicaoProfundidade": 0.0001,
+   "trava": 1,
+   "jacobianoMin": 0.513,
+   "modelo": [
+    "deslocamento"
+   ]
+  }
+ ]
+}

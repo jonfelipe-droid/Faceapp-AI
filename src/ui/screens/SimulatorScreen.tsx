@@ -6,7 +6,7 @@ import { DEPENDENCIES } from '../../core/harmony/catalog';
 import { REGION_LABEL } from '../../core/landmarks/anatomy';
 import { analyzeSkin } from '../../core/skin/analysis';
 import { buildDeformation2D, deformFrontalized3D, deformLandmarks2D, makeViewGeom, type Deformation2D } from '../../core/simulation/deformation';
-import { CATEGORY_LABEL, PROCEDURES, isNeutral, type ProcedureSim, type SimCategory, type SimParams } from '../../core/simulation/operators';
+import { CATEGORY_LABEL, MODEL_LABEL, PROCEDURES, isNeutral, type ProcedureSim, type SimCategory, type SimParams } from '../../core/simulation/operators';
 import { VIEW_IDS, type ViewId } from '../../core/types';
 import { imageDataOf } from '../../app/imageIO';
 import type { CaptureEntry } from '../../app/pipeline';
@@ -96,6 +96,7 @@ function ProcedureCard({ p, params }: { p: ProcedureSim; params: SimParams }) {
       </button>
       {open && (
         <div className="tiny muted" style={{ display: 'grid', gap: 4 }}>
+          <div data-testid={`models-${p.id}`}><strong>Modelo:</strong> {p.models.map((m) => MODEL_LABEL[m]).join(' · ')}</div>
           {p.limitations.map((l) => <div key={l}>• {l}</div>)}
           {p.secondary.map((s) => <div key={s.effect}>↳ <strong>{REGION_LABEL[s.region]}</strong>: {s.effect}</div>)}
         </div>

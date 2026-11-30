@@ -9,8 +9,10 @@
  * Volume em foto 2D é percebido principalmente por luz/sombra: efeitos de sombreamento são marcados
  * como ILUSTRATIVOS.
  */
-import { mirrorIndex, type RegionId } from '../landmarks/anatomy';
+import { mirrorIndex, mirrorList, type RegionId } from '../landmarks/anatomy';
 import { agingStructure } from '../aging/model';
+import { INTERACTION_WEIGHTS } from './interactionWeights';
+import { scaleControls, volumeControls } from './volume';
 
 export type SimCategory = 'volume' | 'nose' | 'orbital' | 'skin' | 'aging';
 
@@ -58,6 +60,21 @@ export interface OpOutput {
   surface?: Partial<Record<'infraorbitalShadow' | 'nasolabialShadow', number>>;
 }
 
+/**
+ * Tipo de modelo de uma simulação (briefing, item 8): distingue deslocamento de estruturas, aumento e redução
+ * de volume, alteração de contorno e luz/sombra. 'pele' é processamento de imagem restrito às áreas de pele.
+ */
+export type ProcedureModel = 'deslocamento' | 'aumentoVolume' | 'reducaoVolume' | 'contorno' | 'luzSombra' | 'pele';
+
+export const MODEL_LABEL: Record<ProcedureModel, string> = {
+  deslocamento: 'deslocamento de estruturas',
+  aumentoVolume: 'aumento de volume (ao longo da normal)',
+  reducaoVolume: 'redução de volume',
+  contorno: 'alteração de contorno',
+  luzSombra: 'luz e sombra (ilustrativo; não é volume real)',
+  pele: 'processamento de pele (ilustrativo)',
+};
+
 export interface ProcedureSim {
   id: string;
   label: string;
@@ -67,6 +84,8 @@ export interface ProcedureSim {
   summary: string;
   params: ParamDef[];
   illustrative: boolean;
+  /** tipos de modelo usados na simulação */
+  models: ProcedureModel[];
   /** categoria clínica (para o motor de recomendação) */
   clinical: 'naoInvasivo' | 'minimamenteInvasivo' | 'cirurgico' | 'dermatologico';
   limitations: string[];
@@ -96,6 +115,13 @@ function bilateralShade(s: ShadeSpec): ShadeSpec[] {
 const intensity = (label = 'Intensidade'): ParamDef => ({ id: 'intensity', label, min: 0, max: 1, step: 0.01, default: 0 });
 
 const MALAR_REF = [34, 143, 111, 117, 118, 119, 101, 50, 123, 227];
+/** centro (landmarks) da eminência malar do lado direito; o esquerdo é o espelho */
+const MALAR_CENTER = [117, 118, 123, 50];
+/** dorso e lateral do nariz: em vistas oblíquas o nariz se projeta sobre a bochecha próxima e deve ficar fixo */
+const NOSE_FLANK = [1, 4, 5, 6, 19, 94, 195, 197];
+const MALAR_ANCHORS = withMirror([145, 153, 144, 374, 129, 1, 61, 172, 162, 127, 205, 206, 2, ...NOSE_FLANK, ...EYE_ANCHORS]);
+const CHEEK_CENTER = [205, 187, 206, 147];
+const CHEEK_ANCHORS = withMirror([117, 123, 61, 203, 129, 172, 234, 93, 152, 2, ...NOSE_FLANK, ...EYE_ANCHORS]);
 
 export const PROCEDURES: ProcedureSim[] = [
   // ======================= VOLUME E CONTORNO =======================
@@ -105,6 +131,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'volume',
     region: 'chin',
     kind: 'geometric',
+    models: ['deslocamento', 'contorno'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula aumento da projeção e/ou do comprimento do mento (ex.: preenchimento ou, para maiores mudanças, mentoplastia).',
     params: [
@@ -151,6 +178,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'volume',
     region: 'jaw',
     kind: 'geometric',
+    models: ['contorno', 'luzSombra'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula maior definição do contorno e do ângulo mandibular.',
     params: [intensity('Definição do contorno'), { id: 'angle', label: 'Ênfase no ângulo mandibular', min: 0, max: 1, step: 0.01, default: 0 }],
@@ -173,7 +201,7 @@ export const PROCEDURES: ProcedureSim[] = [
         ...bilateral([[58, [0.028, 0.012, 0]], [172, [0.035, 0.024, 0]], [136, [0.015, 0.016, 0]]], angle),
       ],
       anchors: withMirror([152, 175, 199, 61, 205, 234, 93, 147, 187, 214, 17, ...EYE_ANCHORS]),
-      radius: 0.45,
+      radius: 0.65, // 1,45× o raio original (0,45): estudo de sensibilidade da RBF — a razão de área mínima da silhueta sobe de 0,07 para ≈ 0,5 com vazamento ≤ 1 px
       shading: [
         ...bilateralShade({ at: [136, 150], offset: [0, 0.07], r: [0.2, 0.05], angle: 35, kind: 'gain', amount: -0.08 * Math.max(t, angle) }),
         ...bilateralShade({ at: [172, 136], offset: [0, -0.02], r: [0.14, 0.04], angle: 55, kind: 'gain', amount: 0.03 * Math.max(t, angle) }),
@@ -186,6 +214,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'volume',
     region: 'malar',
     kind: 'geometric',
+    models: ['aumentoVolume', 'luzSombra'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula aumento de suporte/projeção da região malar (maçãs do rosto).',
     params: [intensity('Volume malar')],
@@ -197,21 +226,16 @@ export const PROCEDURES: ProcedureSim[] = [
       { region: 'cheek', effect: 'Redistribui o volume percebido da bochecha' },
       { region: 'face', effect: 'Aumenta a largura do terço médio e altera o formato do rosto' },
     ],
+    // MODELO DE VOLUME: pico gaussiano ao longo da normal da superfície sobre a eminência malar (ver volume.ts)
     build: ({ intensity: t = 0 }) => ({
-      controls: bilateral(
-        [
-          [117, [0.012, -0.012, 0.06]], [118, [0.004, -0.01, 0.05]], [123, [0.022, -0.006, 0.045]], [116, [0.02, -0.004, 0.03]],
-          [50, [0.006, -0.008, 0.035]], [101, [0, -0.008, 0.03]], [111, [0.01, -0.006, 0.03]], [227, [0.012, 0, 0.01]], [137, [0.012, 0, 0.01]],
-        ],
-        t,
-      ),
-      anchors: withMirror([145, 153, 144, 374, 129, 1, 61, 172, 162, 127, 205, 206, 2, ...EYE_ANCHORS]),
+      controls: scaleControls(volumeControls({ centers: [MALAR_CENTER, mirrorList(MALAR_CENTER)], sigmaDip: 0.13, amountDip: 0.1, exclude: new Set(MALAR_ANCHORS) }), t),
+      anchors: MALAR_ANCHORS,
       radius: 0.45,
       shading: [
         ...bilateralShade({ at: [117, 118, 123, 50], offset: [0, -0.02], r: [0.17, 0.1], angle: -20, kind: 'gain', amount: 0.055 * t }),
-        ...bilateralShade({ at: [121, 120, 119, 230, 231], r: [0.15, 0.06], angle: 25, kind: 'fill', amount: 0.25 * t, ref: MALAR_REF }),
+        ...bilateralShade({ at: [121, 120, 119, 230, 231], r: [0.15, 0.06], angle: 25, kind: 'fill', amount: INTERACTION_WEIGHTS.malarToInfraorbitalShadow * t, ref: MALAR_REF }),
       ],
-      surface: { infraorbitalShadow: 0.25 * t, nasolabialShadow: 0.12 * t },
+      surface: { infraorbitalShadow: INTERACTION_WEIGHTS.malarToInfraorbitalShadow * t, nasolabialShadow: INTERACTION_WEIGHTS.malarToNasolabialShadow * t },
     }),
   },
   {
@@ -220,6 +244,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'volume',
     region: 'cheek',
     kind: 'geometric',
+    models: ['aumentoVolume', 'reducaoVolume', 'luzSombra'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula bochechas mais cheias (positivo) ou mais afinadas (negativo).',
     params: [{ id: 'volume', label: 'Volume (− afinar / + preencher)', min: -1, max: 1, step: 0.01, default: 0 }],
@@ -229,12 +254,10 @@ export const PROCEDURES: ProcedureSim[] = [
       { region: 'face', effect: 'Altera a largura do terço médio-inferior' },
       { region: 'malar', effect: 'Afinar a bochecha aumenta o contraste com a região malar' },
     ],
+    // MODELO DE VOLUME (aumento e redução): pico gaussiano ao longo da normal sobre a bochecha
     build: ({ volume = 0 }) => ({
-      controls: bilateral(
-        [[205, [0.03, 0, 0.03]], [187, [0.035, 0, 0.012]], [147, [0.03, 0, 0]], [213, [0.025, 0, 0]], [192, [0.02, 0, 0.01]], [206, [0.008, 0, 0.015]]],
-        volume,
-      ),
-      anchors: withMirror([117, 123, 61, 203, 129, 172, 234, 93, 152, 2, ...EYE_ANCHORS]),
+      controls: scaleControls(volumeControls({ centers: [CHEEK_CENTER, mirrorList(CHEEK_CENTER)], sigmaDip: 0.16, amountDip: 0.068, exclude: new Set(CHEEK_ANCHORS) }), volume),
+      anchors: CHEEK_ANCHORS,
       radius: 0.4,
       shading: bilateralShade({ at: [187, 205, 147], r: [0.14, 0.12], kind: 'gain', amount: volume < 0 ? 0.06 * volume : 0.025 * volume }),
     }),
@@ -245,6 +268,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'volume',
     region: 'lips',
     kind: 'geometric',
+    models: ['aumentoVolume'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula preenchimento labial com controle independente do lábio superior e inferior.',
     params: [
@@ -274,6 +298,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'volume',
     region: 'jaw',
     kind: 'geometric',
+    models: ['contorno', 'reducaoVolume'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula afinamento visual da parte inferior do rosto (ex.: redução de volume do masseter).',
     params: [intensity('Afinamento')],
@@ -300,6 +325,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'nose',
     region: 'nose',
     kind: 'geometric',
+    models: ['aumentoVolume'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula preenchimento nasal: apenas ACRESCENTA volume (raiz, sustentação da ponta, camuflagem do dorso).',
     params: [
@@ -334,6 +360,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'nose',
     region: 'nose',
     kind: 'geometric',
+    models: ['deslocamento', 'reducaoVolume', 'contorno'],
     clinical: 'cirurgico',
     summary: 'Simula mudanças estruturais possíveis apenas com cirurgia: redução de giba e de largura, projeção e rotação da ponta.',
     params: [
@@ -375,6 +402,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'orbital',
     region: 'infraorbital',
     kind: 'geometric',
+    models: ['aumentoVolume', 'luzSombra'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula redução visual da depressão/sombra do sulco lacrimal.',
     params: [intensity('Suavização do sulco')],
@@ -401,6 +429,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'orbital',
     region: 'infraorbital',
     kind: 'geometric',
+    models: ['aumentoVolume', 'luzSombra'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula suavização do sulco palpebromalar (porção lateral sob o olho).',
     params: [intensity('Suavização da transição')],
@@ -421,6 +450,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'orbital',
     region: 'brows',
     kind: 'geometric',
+    models: ['deslocamento'],
     clinical: 'minimamenteInvasivo',
     summary: 'Simula elevação discreta da porção lateral da sobrancelha (ex.: toxina botulínica ou cirurgia).',
     params: [intensity('Elevação lateral')],
@@ -441,6 +471,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'aging',
     region: 'face',
     kind: 'geometric',
+    models: ['deslocamento', 'luzSombra'],
     clinical: 'naoInvasivo',
     summary: 'Tendências estruturais do envelhecimento facial (ilustrativas).',
     params: [{ id: 'decades', label: 'Décadas efetivas', min: 0, max: 2.6, step: 0.05, default: 0 }],
@@ -456,6 +487,7 @@ export const PROCEDURES: ProcedureSim[] = [
     category: 'skin',
     region: 'skin',
     kind: 'skin',
+    models: ['pele'],
     clinical: 'dermatologico',
     summary: 'Simula efeitos de tratamentos de pele restritos às áreas de pele (exclui olhos, sobrancelhas, lábios e narinas).',
     params: [

@@ -249,7 +249,7 @@ export function buildDeformation2D(params: SimParams, g: ViewGeom): Deformation2
       (i, d) => projectDelta(g, faceDelta(g, i, d)),
       (i) => g.visible[i] === 1,
     );
-    // porta de profundidade das âncoras (ver GATE_*): só em vistas giradas; na frontal é inócua
+    // porta de profundidade das âncoras (ver GATE_*): atua onde estruturas de profundidades diferentes se sobrepõem na imagem (típico em vistas giradas; na frontal, só pares como ponta do nariz × subnasal)
     const moving = allCons.filter((c) => c.isControl && Math.hypot(c.d[0], c.d[1]) > 1e-9);
     const gated: number[] = [];
     const cons = allCons.filter((c) => {

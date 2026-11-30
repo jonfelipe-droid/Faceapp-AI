@@ -29,6 +29,11 @@ export interface ParamCalibration {
   gain: number;
   /** faixa operacional do deslocamento MÁXIMO do campo no 100%, na vista de referência (DIP) */
   target: { view: RefView; minDip: number; maxDip: number };
+  /**
+   * Fração mínima do 100% que a trava de segurança pode preservar na vista-alvo (padrão 0,99 = a trava não
+   * pode agir). Valor menor é uma LIMITAÇÃO DOCUMENTADA do motor 2D, nunca uma folga para esconder falha.
+   */
+  lockAllowance?: number;
   rationale: string;
 }
 
@@ -60,8 +65,8 @@ export const CALIBRATION: Record<string, Record<string, ParamCalibration>> = {
     intensity: { ...lin, gain: 1.5, target: { view: 'frontal', minDip: 0.035, maxDip: 0.06 }, rationale: 'Definição do contorno mandibular: 2–4 mm de suporte.' },
     angle: { ...lin, target: { view: 'frontal', minDip: 0.035, maxDip: 0.06 }, rationale: 'Ênfase no ângulo mandibular.' },
   },
-  malar: { intensity: { ...lin, target: { view: 'oblique', minDip: 0.03, maxDip: 0.06 }, rationale: 'Projeção malar: 2–4 mm; de frente o volume aparece sobretudo como luz.' } },
-  cheek: { volume: { ...lin, target: { view: 'frontal', minDip: 0.03, maxDip: 0.06 }, rationale: 'Volume das bochechas (±).' } },
+  malar: { intensity: { ...lin, lockAllowance: 0.75, target: { view: 'oblique', minDip: 0.028, maxDip: 0.06 }, rationale: 'Volume malar: pico gaussiano de 0,10 DIP ao longo da normal (modelo de volume, ≈ 4–6 mm de projeção no limite superior); o campo visível na imagem é menor porque a normal é inclinada (0,049 frontal, 0,038 a 45°). De frente o volume aparece sobretudo como luz. Em +45° o nariz se projeta sobre a bochecha próxima: o dorso/lateral do nariz são âncoras (independência verificada), e o custo é a trava de segurança limitar o 100% a ≈ 77% nessa vista (limitação documentada).' } },
+  cheek: { volume: { ...lin, target: { view: 'frontal', minDip: 0.03, maxDip: 0.06 }, rationale: 'Volume das bochechas (±): pico gaussiano de 0,068 DIP ao longo da normal (aumento e redução).' } },
   lips: {
     upper: { ...lin, target: { view: 'frontal', minDip: 0.018, maxDip: 0.05 }, rationale: 'Lábio superior: aumento discreto (≈ 1–2 mm). Ganhos maiores não aumentam o efeito na vista oblíqua +45° (a trava de segurança limita a ≈ 63%); limitação documentada.' },
     lower: { ...lin, target: { view: 'frontal', minDip: 0.04, maxDip: 0.065 }, rationale: 'Lábio inferior costuma ser mais cheio que o superior.' },

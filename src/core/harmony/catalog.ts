@@ -3,6 +3,7 @@
  * Sem doses, volumes, unidades ou marcas. Riscos listados são os relevantes e conhecidos, não exaustivos.
  */
 import type { RegionId } from '../landmarks/anatomy';
+import { INTERACTION_WEIGHTS } from '../simulation/interactionWeights';
 
 export type ClinicalCategory = 'baixoImpacto' | 'naoInvasivo' | 'minimamenteInvasivo' | 'cirurgico' | 'dermatologico';
 
@@ -88,11 +89,15 @@ export interface DependencyEdge {
   to: RegionId;
   relation: string;
   basis: 'geometria' | 'percepção';
+  /** peso numérico do acoplamento implementado (fração do efeito de origem); ausente = relação perceptiva/métrica */
+  weight?: number;
+  /** mecanismo quando há acoplamento numérico */
+  mechanism?: 'sombreamento';
 }
 
 export const DEPENDENCIES: DependencyEdge[] = [
-  { from: 'malar', to: 'infraorbital', relation: 'Suporte malar suaviza a transição olheira–bochecha', basis: 'percepção' },
-  { from: 'malar', to: 'nasolabial', relation: 'Projeção do terço médio reduz a sombra do sulco nasolabial', basis: 'percepção' },
+  { from: 'malar', to: 'infraorbital', relation: 'Suporte malar suaviza a transição olheira–bochecha', basis: 'percepção', weight: INTERACTION_WEIGHTS.malarToInfraorbitalShadow, mechanism: 'sombreamento' },
+  { from: 'malar', to: 'nasolabial', relation: 'Projeção do terço médio reduz a sombra do sulco nasolabial', basis: 'percepção', weight: INTERACTION_WEIGHTS.malarToNasolabialShadow, mechanism: 'sombreamento' },
   { from: 'malar', to: 'cheek', relation: 'Desloca a distribuição de volume da bochecha', basis: 'geometria' },
   { from: 'malar', to: 'face', relation: 'Amplia a largura do terço médio e altera o formato do rosto', basis: 'geometria' },
   { from: 'chin', to: 'face', relation: 'Altera a altura do terço inferior e a convexidade do perfil', basis: 'geometria' },
