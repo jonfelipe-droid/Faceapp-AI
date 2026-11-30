@@ -196,6 +196,9 @@ Execução completa final (Linux, Node 22, Chromium/Playwright headless com WebG
 * **Feito:** o projeto tem `netlify.toml` (build `npm run build`, publicação `dist/`, Node 22, cabeçalhos de segurança, `Permissions-Policy: camera=(self)`),
   e o build de produção local (`dist/`) está aprovado. Foi criado, na conta Netlify do usuário, **um site novo e vazio: `faceform-ai-m02`**
   (`https://faceform-ai-m02.netlify.app`, id `800197a3-9198-43ec-9f44-965904aba7ef`). Nenhum dos sites já existentes na conta foi tocado.
+  **Atenção — site duplicado:** por engano, uma segunda chamada de criação gerou um **segundo site vazio, `faceform-ai-m02-x2um`**
+  (`https://faceform-ai-m02-x2um.netlify.app`, id `44b4c00d-9185-4c61-95af-12a6be6716d4`). As ferramentas disponíveis aqui não excluem sites;
+  recomenda-se **excluir um dos dois** no painel (ambos estão vazios, sem deploy) e usar o outro.
 * **Não feito:** **nenhum deploy foi publicado**, então **HTTPS, câmera e réguas no iPhone real ainda não foram validados** no link.
   A operação `deploy-site` da Netlify devolveu um comando (`npx @netlify/mcp … --site-id … --proxy-path …`) que envia o repositório e roda o build na Netlify;
   a execução desse comando foi **negada pelo controle de permissões do ambiente** (baixa e executa um pacote externo e envia o código para fora). Não houve tentativa de contornar a negativa.
