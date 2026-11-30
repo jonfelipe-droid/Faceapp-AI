@@ -36,13 +36,26 @@ interface Props {
   aspect?: string;
   /** retângulo [x0, y0, x1, y1] (px da imagem) enquadrado ao abrir/reenquadrar — ex.: o rosto */
   focus?: [number, number, number, number] | null;
+  /**
+   * Em telas de toque, um dedo sobre a imagem NÃO ampliada rola a página (touch-action: pan-y) em vez de
+   * agarrar a imagem; a pinça segue sendo da imagem, e o arrasto só move a imagem quando há zoom.
+   * Não usar quando o palco tem arrasto próprio (marcação de pontos, divisão antes/depois).
+   */
+  pageScroll?: boolean;
 }
 
-export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, ariaLabel, stageRef, aspect, focus }: Props) {
+export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, ariaLabel, stageRef, aspect, focus, pageScroll }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const view = useRef<StageView>({ scale: 1, tx: 0, ty: 0, cssW: 1, cssH: 1, dpr: 1 });
   const fitted = useRef(false);
+  const fitScale = useRef(1);
+  const isZoomed = () => view.current.scale > fitScale.current * 1.04;
+  /** touch-action dinâmico: com zoom a imagem recebe todos os gestos; sem zoom a página rola */
+  const syncTouchAction = () => {
+    const w = wrap.current;
+    if (w) w.style.touchAction = pageScroll && !isZoomed() ? 'pan-y' : 'none';
+  };
   const raf = useRef(0);
   const drawRef = useRef(draw);
   drawRef.current = draw;
@@ -85,9 +98,11 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
       v.ty = (v.cssH - imgH * full) / 2;
     }
     fitted.current = true;
+    fitScale.current = v.scale;
+    syncTouchAction();
     paint();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imgW, imgH, paint, focusKey]);
+  }, [imgW, imgH, paint, focusKey, pageScroll]);
 
   useEffect(() => {
     const el = wrap.current!;
@@ -130,6 +145,7 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
     v.tx = sx - (sx - v.tx) * kk;
     v.ty = sy - (sy - v.ty) * kk;
     v.scale = ns;
+    syncTouchAction();
     paint();
   };
 
@@ -174,7 +190,8 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
       paint();
       return;
     }
-    if (gst.moved) {
+    // sem zoom (modo pageScroll) um dedo não move a imagem: o gesto é da rolagem da página
+    if (gst.moved && (!pageScroll || isZoomed())) {
       view.current.tx += dx;
       view.current.ty += dy;
       paint();

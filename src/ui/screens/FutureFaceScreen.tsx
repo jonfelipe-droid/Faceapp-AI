@@ -101,6 +101,7 @@ export function FutureFaceScreen() {
                 imgW={split ? W * 2 + 16 : W}
                 imgH={H}
                 testId="aging-stage"
+                pageScroll
                 focus={faceFocus(fr.detection?.landmarks, null, split ? W + 16 : 0)}
                 draw={(g) => {
                   if (split) {

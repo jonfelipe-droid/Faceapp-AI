@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { computeFaceFrame } from '../../core/analysis/faceFrame';
 import { computeMeasurements, type Measurement } from '../../core/analysis/measurements';
 import { VIEW_LABEL } from '../../core/capture/pose';
@@ -15,6 +15,7 @@ import { computeSkinMaps } from '../render/skinMaps';
 import { SimRenderer } from '../render/simRenderer';
 import { ImageStage, type StageHandle } from '../components/ImageStage';
 import { Face3D } from '../components/Face3DLazy';
+import { RangeControl } from '../components/RangeControl';
 import { IconRedo, IconUndo } from '../components/Icons';
 import { fmtValue } from './ProportionsScreen';
 import { faceFocus } from '../render/focus';
@@ -57,9 +58,19 @@ export function useSimSetup(entry: CaptureEntry | undefined): SimSetup | null {
   return setup;
 }
 
+const fmtPct = (signed: boolean) => (v: number) => `${signed && v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+
+/** Um controle de procedimento: prévia ao vivo (1 por quadro) e histórico só no fim do gesto. */
+const ParamSlider = memo(function ParamSlider({ procId, q, value }: { procId: string; q: ProcedureSim['params'][number]; value: number }) {
+  const onLive = useCallback((v: number) => useApp.getState().setSimParam(procId, q.id, v), [procId, q.id]);
+  const onCommit = useCallback(() => useApp.getState().commitSim(), []);
+  const format = useMemo(() => fmtPct(q.min < 0), [q.min]);
+  return (
+    <RangeControl id={`${procId}-${q.id}`} label={q.label} value={value} min={q.min} max={q.max} step={q.step} onLive={onLive} onCommit={onCommit} format={format} testId={`slider-${procId}-${q.id}`} hint={q.hint} />
+  );
+});
+
 function ProcedureCard({ p, params }: { p: ProcedureSim; params: SimParams }) {
-  const setSimParam = useApp((s) => s.setSimParam);
-  const commit = useApp((s) => s.commitSim);
   const vals = params[p.id] ?? {};
   const active = Object.values(vals).some((v) => Math.abs(v) > 1e-6);
   const [open, setOpen] = useState(false);
@@ -73,30 +84,9 @@ function ProcedureCard({ p, params }: { p: ProcedureSim; params: SimParams }) {
         </span>
       </div>
       <div className="tiny muted">{p.summary}</div>
-      {p.params.map((q) => {
-        const v = vals[q.id] ?? q.default;
-        return (
-          <div className="slider-row" key={q.id}>
-            <label htmlFor={`${p.id}-${q.id}`}>{q.label}</label>
-            <output htmlFor={`${p.id}-${q.id}`}>{q.min < 0 ? (v > 0 ? '+' : '') + Math.round(v * 100) : Math.round(v * 100)}%</output>
-            <input
-              id={`${p.id}-${q.id}`}
-              type="range"
-              min={q.min}
-              max={q.max}
-              step={q.step}
-              value={v}
-              onChange={(e) => setSimParam(p.id, q.id, Number(e.target.value))}
-              onPointerUp={commit}
-              onKeyUp={commit}
-              onBlur={commit}
-              data-testid={`slider-${p.id}-${q.id}`}
-              aria-describedby={q.hint ? `${p.id}-${q.id}-hint` : undefined}
-            />
-            {q.hint && <span id={`${p.id}-${q.id}-hint`} className="tiny muted" style={{ gridColumn: '1 / -1' }}>{q.hint}</span>}
-          </div>
-        );
-      })}
+      {p.params.map((q) => (
+        <ParamSlider key={q.id} procId={p.id} q={q} value={vals[q.id] ?? q.default} />
+      ))}
       <button className="linkish tiny" style={{ textAlign: 'left' }} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? 'Ocultar limitações e relações' : 'Limitações e relações com outras regiões'}
       </button>
@@ -141,9 +131,16 @@ export function SimulatorScreen() {
     stage.current?.redraw();
   }, [params, setup]);
 
-  // efeitos nas medidas (vista frontal): recalcula sobre os landmarks deformados
+  // Efeitos nas medidas (vista frontal): cálculo PESADO, feito só quando o gesto assenta (160 ms sem
+  // mudanças) — durante o arrasto nada aqui se altera, então o layout não se mexe.
+  const [settledDef, setSettledDef] = useState<Deformation2D | null>(null);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettledDef(def), 160);
+    return () => window.clearTimeout(t);
+  }, [def]);
   const deltas = useMemo(() => {
-    if (!entry?.detection || entry.view !== 'frontal' || !def) return [] as { m: Measurement; after: number }[];
+    if (!entry?.detection || entry.view !== 'frontal' || !settledDef) return [] as { m: Measurement; after: number }[];
+    const def = settledDef;
     const a = entry.analysis;
     const lm2 = deformLandmarks2D(entry.detection.landmarks, def);
     const after = computeMeasurements({ lm: lm2, unc: null, frame: computeFaceFrame(lm2), view: 'frontal', pose: a.pose, quality: a.quality, trichion: a.trichion });
@@ -152,7 +149,7 @@ export function SimulatorScreen() {
       .map((m) => ({ m, after: after.find((x) => x.id === m.id)?.value ?? null }))
       .filter((x): x is { m: Measurement; after: number } => x.after !== null && Math.abs(x.after - x.m.value!) > Math.max(0.004 * Math.abs(x.m.value!), 0.004))
       .sort((p, q) => Math.abs(q.after - q.m.value!) / Math.abs(q.m.value!) - Math.abs(p.after - p.m.value!) / Math.abs(p.m.value!));
-  }, [def, entry]);
+  }, [settledDef, entry]);
 
   const activeProcs = PROCEDURES.filter((p) => p.category !== 'aging' && Object.values(params[p.id] ?? {}).some((v) => Math.abs(v) > 1e-6));
   const geometry3d = useMemo(() => (setup && compare === '3d' ? deformFrontalized3D(params, setup.geom) : null), [setup, params, compare]);
@@ -227,6 +224,7 @@ export function SimulatorScreen() {
               imgW={compare === 'side' ? W * 2 + 16 : W}
               imgH={H}
               testId="sim-stage"
+              pageScroll={compare !== 'split'}
               focus={faceFocus(entry.detection?.landmarks, null, compare === 'side' ? W + 16 : 0)}
               ariaLabel="Resultado da simulação"
               draw={(g) => {
@@ -257,6 +255,11 @@ export function SimulatorScreen() {
             >
               {compare === 'split' && <><span className="split-label" style={{ left: 12 }}>Antes</span><span className="split-label" style={{ right: 60 }}>Depois</span></>}
               {compare === 'side' && <><span className="split-label" style={{ left: 12 }}>Antes</span><span className="split-label" style={{ right: 60 }}>Depois</span></>}
+              {def && def.safetyScale < 1 && (
+                <span className="stage-badge" role="status" data-testid="safety-notice">
+                  Intensidade limitada a {(def.safetyScale * 100).toFixed(0)}% para evitar dobra da malha
+                </span>
+              )}
             </ImageStage>
           )}
           </div>
@@ -267,14 +270,11 @@ export function SimulatorScreen() {
             <span className="spacer" />
             <span className="tiny muted num" data-testid="render-info">{setup.renderer.mode === 'webgl2' ? 'WebGL2' : 'Canvas 2D (sem efeitos de pele)'} · {renderMs.toFixed(0)} ms</span>
           </div>
-          {def && def.safetyScale < 1 && (
-            <div className="notice" data-testid="safety-notice">Intensidade combinada limitada a {(def.safetyScale * 100).toFixed(0)}% para evitar deformação não anatômica (dobra da malha).</div>
-          )}
           <div className="notice small">
             <strong>Simulação ilustrativa.</strong> Mostra uma possibilidade geométrica e de pele, não um resultado clínico. Não indica produto, volume, unidades nem garante resultado. Efeitos marcados como “ilustrativo” usam luz e sombra para representar volume.
           </div>
           {deltas.length > 0 && (
-            <div className="card" data-testid="sim-effects">
+            <div className="card order-late" data-testid="sim-effects">
               <h3>Efeitos nas medidas (interações entre regiões)</h3>
               <div className="scroll-x">
               <table className="data num">
@@ -294,7 +294,7 @@ export function SimulatorScreen() {
             </div>
           )}
         </div>
-        <div className="stack sticky">
+        <div className="stack sticky order-controls">
           <div className="seg" role="tablist" aria-label="Categorias de procedimento">
             {(['volume', 'nose', 'orbital', 'skin'] as SimCategory[]).map((c) => (
               <button key={c} role="tab" aria-pressed={cat === c} onClick={() => setCat(c)} data-testid={`cat-${c}`}>{CATEGORY_LABEL[c]}</button>
