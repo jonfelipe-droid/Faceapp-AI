@@ -17,6 +17,8 @@ import { ImageStage, type StageHandle } from '../components/ImageStage';
 import { Face3D } from '../components/Face3DLazy';
 import { RangeControl } from '../components/RangeControl';
 import { IconRedo, IconUndo } from '../components/Icons';
+import { DiagPanel } from '../components/DiagPanel';
+import { DEFAULT_DIAG_LAYERS, diagEnabled, drawDiagOverlay, type DiagLayerId } from '../render/diagOverlay';
 import { fmtValue } from './ProportionsScreen';
 import { faceFocus } from '../render/focus';
 import { NeedFrontal } from './NeedFrontal';
@@ -126,6 +128,12 @@ export function SimulatorScreen() {
   const out = useRef<HTMLCanvasElement | null>(null);
   const [def, setDef] = useState<Deformation2D | null>(null);
   const [renderMs, setRenderMs] = useState(0);
+  // modo de diagnóstico (?diag=1): camadas visuais do motor sobre o palco
+  const diagOn = useMemo(diagEnabled, []);
+  const [diagLayers, setDiagLayers] = useState(DEFAULT_DIAG_LAYERS);
+  useEffect(() => {
+    if (diagOn) stage.current?.redraw();
+  }, [diagOn, diagLayers]);
 
   useEffect(() => {
     if (!setup) return;
@@ -232,7 +240,7 @@ export function SimulatorScreen() {
               pageScroll={compare !== 'split'}
               focus={faceFocus(entry.detection?.landmarks, null, compare === 'side' ? W + 16 : 0)}
               ariaLabel="Resultado da simulação"
-              draw={(g) => {
+              draw={(g, v) => {
                 const res = out.current;
                 if (compare === 'before' || !res) g.drawImage(entry.canvas, 0, 0);
                 else if (compare === 'after') g.drawImage(res, 0, 0);
@@ -249,6 +257,12 @@ export function SimulatorScreen() {
                   g.restore();
                   g.fillStyle = '#c9a96e';
                   g.fillRect(W * split - 1.5, 0, 3, H);
+                }
+                if (diagOn && entry.detection) {
+                  g.save();
+                  if (compare === 'side') g.translate(W + 16, 0);
+                  drawDiagOverlay(g, v.scale, entry.detection.landmarks, compare === 'before' ? null : def, diagLayers);
+                  g.restore();
                 }
               }}
               onDrag={(p, phase) => {
@@ -275,6 +289,29 @@ export function SimulatorScreen() {
             <span className="spacer" />
             <span className="tiny muted num" data-testid="render-info">{setup.renderer.mode === 'webgl2' ? 'WebGL2' : 'Canvas 2D (sem efeitos de pele)'} · {renderMs.toFixed(0)} ms</span>
           </div>
+          {diagOn && entry.detection && (
+            <DiagPanel
+              layers={diagLayers}
+              onLayer={(id: DiagLayerId, on) => setDiagLayers((l) => ({ ...l, [id]: on }))}
+              def={def}
+              geom={setup.geom}
+              params={params}
+              view={entry.view}
+              renderMs={renderMs}
+              original={() => imageDataOf(entry.canvas)}
+              rendered={() => {
+                const c = out.current;
+                if (!c) return null;
+                const t = document.createElement('canvas');
+                t.width = c.width;
+                t.height = c.height;
+                const g2 = t.getContext('2d', { willReadFrequently: true })!;
+                g2.drawImage(c, 0, 0);
+                return imageDataOf(t);
+              }}
+              landmarks={entry.detection.landmarks}
+            />
+          )}
           <div className="notice small">
             <strong>Simulação ilustrativa.</strong> Mostra uma possibilidade geométrica e de pele, não um resultado clínico. Não indica produto, volume, unidades nem garante resultado. Efeitos marcados como “ilustrativo” usam luz e sombra para representar volume.
           </div>

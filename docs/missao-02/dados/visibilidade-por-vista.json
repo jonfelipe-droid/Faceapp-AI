@@ -1,0 +1,841 @@
+{
+ "aviso": "100% = limite superior da faixa operacional de simulação (não milímetros, sem validação clínica). DIP = distância interpupilar do próprio rosto. Limiar de pixel: 6/255. Sem fotos nem coordenadas.",
+ "linhas": [
+  {
+   "procedimento": "brow",
+   "parametro": "intensity",
+   "valor": 1,
+   "ganho": 2,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.065,
+    0.09
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.198,
+     "maxDeltaNivel": 178,
+     "campoMaxDIP": 0.0721,
+     "campoMaxPx": 8.48,
+     "trava": 1,
+     "jacobianoMin": 0.517
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.5,
+     "maxDeltaNivel": 70,
+     "campoMaxDIP": 0.075,
+     "campoMaxPx": 11.8,
+     "trava": 1,
+     "jacobianoMin": 0.49
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 1.266,
+     "maxDeltaNivel": 160,
+     "campoMaxDIP": 0.0726,
+     "campoMaxPx": 13.17,
+     "trava": 1,
+     "jacobianoMin": 0.513
+    }
+   }
+  },
+  {
+   "procedimento": "chin",
+   "parametro": "projection",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.06,
+    0.1
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.165,
+     "maxDeltaNivel": 54,
+     "campoMaxDIP": 0.0447,
+     "campoMaxPx": 5.26,
+     "trava": 1,
+     "jacobianoMin": 0.792
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.468,
+     "maxDeltaNivel": 101,
+     "campoMaxDIP": 0.086,
+     "campoMaxPx": 13.52,
+     "trava": 1,
+     "jacobianoMin": 0.702
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.57,
+     "maxDeltaNivel": 100,
+     "campoMaxDIP": 0.0775,
+     "campoMaxPx": 14.08,
+     "trava": 1,
+     "jacobianoMin": 0.693
+    }
+   }
+  },
+  {
+   "procedimento": "chin",
+   "parametro": "length",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.05,
+    0.09
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.279,
+     "maxDeltaNivel": 66,
+     "campoMaxDIP": 0.0671,
+     "campoMaxPx": 7.89,
+     "trava": 1,
+     "jacobianoMin": 0.74
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.526,
+     "maxDeltaNivel": 99,
+     "campoMaxDIP": 0.0694,
+     "campoMaxPx": 10.91,
+     "trava": 1,
+     "jacobianoMin": 0.747
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.665,
+     "maxDeltaNivel": 92,
+     "campoMaxDIP": 0.0688,
+     "campoMaxPx": 12.49,
+     "trava": 1,
+     "jacobianoMin": 0.741
+    }
+   }
+  },
+  {
+   "procedimento": "jaw",
+   "parametro": "intensity",
+   "valor": 1,
+   "ganho": 1.5,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.035,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.531,
+     "maxDeltaNivel": 247,
+     "campoMaxDIP": 0.0536,
+     "campoMaxPx": 6.3,
+     "trava": 1,
+     "jacobianoMin": 0.812
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.626,
+     "maxDeltaNivel": 76,
+     "campoMaxDIP": 0.0307,
+     "campoMaxPx": 4.82,
+     "trava": 1,
+     "jacobianoMin": 0.902
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.558,
+     "maxDeltaNivel": 92,
+     "campoMaxDIP": 0.0347,
+     "campoMaxPx": 6.31,
+     "trava": 1,
+     "jacobianoMin": 0.889
+    }
+   }
+  },
+  {
+   "procedimento": "jaw",
+   "parametro": "angle",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.035,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.32,
+     "maxDeltaNivel": 243,
+     "campoMaxDIP": 0.0499,
+     "campoMaxPx": 5.86,
+     "trava": 1,
+     "jacobianoMin": 0.836
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.354,
+     "maxDeltaNivel": 68,
+     "campoMaxDIP": 0.0353,
+     "campoMaxPx": 5.55,
+     "trava": 1,
+     "jacobianoMin": 0.894
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.326,
+     "maxDeltaNivel": 89,
+     "campoMaxDIP": 0.0385,
+     "campoMaxPx": 6.98,
+     "trava": 1,
+     "jacobianoMin": 0.887
+    }
+   }
+  },
+  {
+   "procedimento": "malar",
+   "parametro": "intensity",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.028,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.166,
+     "maxDeltaNivel": 40,
+     "campoMaxDIP": 0.0493,
+     "campoMaxPx": 5.79,
+     "trava": 1,
+     "jacobianoMin": 0.762
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.13,
+     "maxDeltaNivel": 94,
+     "campoMaxDIP": 0.0342,
+     "campoMaxPx": 5.38,
+     "trava": 0.772,
+     "jacobianoMin": 0.35
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.34,
+     "maxDeltaNivel": 96,
+     "campoMaxDIP": 0.0363,
+     "campoMaxPx": 6.59,
+     "trava": 1,
+     "jacobianoMin": 0.829
+    }
+   }
+  },
+  {
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.03,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.131,
+     "maxDeltaNivel": 42,
+     "campoMaxDIP": 0.0437,
+     "campoMaxPx": 5.14,
+     "trava": 1,
+     "jacobianoMin": 0.784
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.141,
+     "maxDeltaNivel": 96,
+     "campoMaxDIP": 0.0164,
+     "campoMaxPx": 2.58,
+     "trava": 1,
+     "jacobianoMin": 0.86
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.262,
+     "maxDeltaNivel": 97,
+     "campoMaxDIP": 0.0555,
+     "campoMaxPx": 10.07,
+     "trava": 1,
+     "jacobianoMin": 0.695
+    }
+   }
+  },
+  {
+   "procedimento": "cheek",
+   "parametro": "volume",
+   "valor": -1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.03,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.175,
+     "maxDeltaNivel": 35,
+     "campoMaxDIP": 0.0437,
+     "campoMaxPx": 5.14,
+     "trava": 1,
+     "jacobianoMin": 0.774
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.218,
+     "maxDeltaNivel": 95,
+     "campoMaxDIP": 0.0164,
+     "campoMaxPx": 2.58,
+     "trava": 1,
+     "jacobianoMin": 0.915
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.312,
+     "maxDeltaNivel": 98,
+     "campoMaxDIP": 0.0434,
+     "campoMaxPx": 7.87,
+     "trava": 0.782,
+     "jacobianoMin": 0.35
+    }
+   }
+  },
+  {
+   "procedimento": "lips",
+   "parametro": "upper",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.018,
+    0.05
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.099,
+     "maxDeltaNivel": 78,
+     "campoMaxDIP": 0.0202,
+     "campoMaxPx": 2.37,
+     "trava": 1,
+     "jacobianoMin": 0.767
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.291,
+     "maxDeltaNivel": 85,
+     "campoMaxDIP": 0.0266,
+     "campoMaxPx": 4.18,
+     "trava": 0.63,
+     "jacobianoMin": 0.35
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.551,
+     "maxDeltaNivel": 82,
+     "campoMaxDIP": 0.0412,
+     "campoMaxPx": 7.48,
+     "trava": 1,
+     "jacobianoMin": 0.515
+    }
+   }
+  },
+  {
+   "procedimento": "lips",
+   "parametro": "lower",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.04,
+    0.065
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.156,
+     "maxDeltaNivel": 77,
+     "campoMaxDIP": 0.0475,
+     "campoMaxPx": 5.59,
+     "trava": 1,
+     "jacobianoMin": 0.406
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.5,
+     "maxDeltaNivel": 99,
+     "campoMaxDIP": 0.0553,
+     "campoMaxPx": 8.69,
+     "trava": 1,
+     "jacobianoMin": 0.476
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.693,
+     "maxDeltaNivel": 89,
+     "campoMaxDIP": 0.0575,
+     "campoMaxPx": 10.45,
+     "trava": 1,
+     "jacobianoMin": 0.46
+    }
+   }
+  },
+  {
+   "procedimento": "contour",
+   "parametro": "intensity",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.035,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.254,
+     "maxDeltaNivel": 122,
+     "campoMaxDIP": 0.0417,
+     "campoMaxPx": 4.9,
+     "trava": 1,
+     "jacobianoMin": 0.627
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.106,
+     "maxDeltaNivel": 75,
+     "campoMaxDIP": 0.0263,
+     "campoMaxPx": 4.13,
+     "trava": 1,
+     "jacobianoMin": 0.914
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.168,
+     "maxDeltaNivel": 86,
+     "campoMaxDIP": 0.0306,
+     "campoMaxPx": 5.56,
+     "trava": 1,
+     "jacobianoMin": 0.905
+    }
+   }
+  },
+  {
+   "procedimento": "rhinomodel",
+   "parametro": "radix",
+   "valor": 1,
+   "ganho": 1.5,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.03,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.005,
+     "maxDeltaNivel": 19,
+     "campoMaxDIP": 0.0167,
+     "campoMaxPx": 1.96,
+     "trava": 1,
+     "jacobianoMin": 0.923
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.182,
+     "maxDeltaNivel": 146,
+     "campoMaxDIP": 0.0397,
+     "campoMaxPx": 6.25,
+     "trava": 1,
+     "jacobianoMin": 0.693
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.089,
+     "maxDeltaNivel": 45,
+     "campoMaxDIP": 0.0375,
+     "campoMaxPx": 6.81,
+     "trava": 1,
+     "jacobianoMin": 0.433
+    }
+   }
+  },
+  {
+   "procedimento": "rhinomodel",
+   "parametro": "tip",
+   "valor": 1,
+   "ganho": 1.6,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.022,
+    0.05
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.007,
+     "maxDeltaNivel": 24,
+     "campoMaxDIP": 0.0111,
+     "campoMaxPx": 1.3,
+     "trava": 1,
+     "jacobianoMin": 0.766
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.116,
+     "maxDeltaNivel": 63,
+     "campoMaxDIP": 0.0287,
+     "campoMaxPx": 4.51,
+     "trava": 1,
+     "jacobianoMin": 0.772
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.126,
+     "maxDeltaNivel": 88,
+     "campoMaxDIP": 0.0245,
+     "campoMaxPx": 4.45,
+     "trava": 1,
+     "jacobianoMin": 0.796
+    }
+   }
+  },
+  {
+   "procedimento": "rhinomodel",
+   "parametro": "dorsum",
+   "valor": 1,
+   "ganho": 1.8,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.02,
+    0.04
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.002,
+     "maxDeltaNivel": 12,
+     "campoMaxDIP": 0.0102,
+     "campoMaxPx": 1.2,
+     "trava": 1,
+     "jacobianoMin": 0.946
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.052,
+     "maxDeltaNivel": 80,
+     "campoMaxDIP": 0.0247,
+     "campoMaxPx": 3.88,
+     "trava": 1,
+     "jacobianoMin": 0.847
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.056,
+     "maxDeltaNivel": 27,
+     "campoMaxDIP": 0.0215,
+     "campoMaxPx": 3.9,
+     "trava": 1,
+     "jacobianoMin": 0.871
+    }
+   }
+  },
+  {
+   "procedimento": "rhinoplasty",
+   "parametro": "hump",
+   "valor": 1,
+   "ganho": 1.45,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.045,
+    0.075
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.006,
+     "maxDeltaNivel": 13,
+     "campoMaxDIP": 0.0207,
+     "campoMaxPx": 2.43,
+     "trava": 1,
+     "jacobianoMin": 0.892
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.214,
+     "maxDeltaNivel": 82,
+     "campoMaxDIP": 0.0495,
+     "campoMaxPx": 7.78,
+     "trava": 1,
+     "jacobianoMin": 0.716
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.184,
+     "maxDeltaNivel": 79,
+     "campoMaxDIP": 0.0436,
+     "campoMaxPx": 7.92,
+     "trava": 1,
+     "jacobianoMin": 0.748
+    }
+   }
+  },
+  {
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": 1,
+   "ganho": 1.1,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.033,
+    0.065
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.023,
+     "maxDeltaNivel": 42,
+     "campoMaxDIP": 0.0167,
+     "campoMaxPx": 1.96,
+     "trava": 1,
+     "jacobianoMin": 0.534
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.119,
+     "maxDeltaNivel": 73,
+     "campoMaxDIP": 0.0336,
+     "campoMaxPx": 5.29,
+     "trava": 1,
+     "jacobianoMin": 0.74
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.239,
+     "maxDeltaNivel": 89,
+     "campoMaxDIP": 0.034,
+     "campoMaxPx": 6.18,
+     "trava": 1,
+     "jacobianoMin": 0.72
+    }
+   }
+  },
+  {
+   "procedimento": "rhinoplasty",
+   "parametro": "tipProjection",
+   "valor": -1,
+   "ganho": 1.1,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.033,
+    0.065
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.023,
+     "maxDeltaNivel": 39,
+     "campoMaxDIP": 0.0167,
+     "campoMaxPx": 1.96,
+     "trava": 1,
+     "jacobianoMin": 0.905
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.116,
+     "maxDeltaNivel": 67,
+     "campoMaxDIP": 0.0336,
+     "campoMaxPx": 5.29,
+     "trava": 1,
+     "jacobianoMin": 0.696
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.242,
+     "maxDeltaNivel": 91,
+     "campoMaxDIP": 0.034,
+     "campoMaxPx": 6.18,
+     "trava": 1,
+     "jacobianoMin": 0.398
+    }
+   }
+  },
+  {
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": 1,
+   "ganho": 1.3,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.03,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.04,
+     "maxDeltaNivel": 52,
+     "campoMaxDIP": 0.0314,
+     "campoMaxPx": 3.69,
+     "trava": 1,
+     "jacobianoMin": 0.796
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.21,
+     "maxDeltaNivel": 74,
+     "campoMaxDIP": 0.032,
+     "campoMaxPx": 5.03,
+     "trava": 1,
+     "jacobianoMin": 0.795
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.296,
+     "maxDeltaNivel": 76,
+     "campoMaxDIP": 0.0377,
+     "campoMaxPx": 6.85,
+     "trava": 1,
+     "jacobianoMin": 0.565
+    }
+   }
+  },
+  {
+   "procedimento": "rhinoplasty",
+   "parametro": "tipRotation",
+   "valor": -1,
+   "ganho": 1.3,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.03,
+    0.06
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.04,
+     "maxDeltaNivel": 54,
+     "campoMaxDIP": 0.0314,
+     "campoMaxPx": 3.69,
+     "trava": 1,
+     "jacobianoMin": 0.542
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.22,
+     "maxDeltaNivel": 74,
+     "campoMaxDIP": 0.032,
+     "campoMaxPx": 5.03,
+     "trava": 1,
+     "jacobianoMin": 0.804
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.297,
+     "maxDeltaNivel": 77,
+     "campoMaxDIP": 0.0377,
+     "campoMaxPx": 6.85,
+     "trava": 1,
+     "jacobianoMin": 0.728
+    }
+   }
+  },
+  {
+   "procedimento": "rhinoplasty",
+   "parametro": "alar",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "frontal",
+   "faixaAlvoDIP": [
+    0.04,
+    0.07
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.089,
+     "maxDeltaNivel": 83,
+     "campoMaxDIP": 0.0486,
+     "campoMaxPx": 5.71,
+     "trava": 1,
+     "jacobianoMin": 0.506
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.151,
+     "maxDeltaNivel": 54,
+     "campoMaxDIP": 0.0296,
+     "campoMaxPx": 4.65,
+     "trava": 1,
+     "jacobianoMin": 0.846
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.206,
+     "maxDeltaNivel": 75,
+     "campoMaxDIP": 0.0348,
+     "campoMaxPx": 6.32,
+     "trava": 1,
+     "jacobianoMin": 0.701
+    }
+   }
+  },
+  {
+   "procedimento": "tearTrough",
+   "parametro": "intensity",
+   "valor": 1,
+   "ganho": 1,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.012,
+    0.04
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.007,
+     "maxDeltaNivel": 12,
+     "campoMaxDIP": 0.0058,
+     "campoMaxPx": 0.68,
+     "trava": 1,
+     "jacobianoMin": 0.948
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.012,
+     "maxDeltaNivel": 13,
+     "campoMaxDIP": 0.0156,
+     "campoMaxPx": 2.45,
+     "trava": 1,
+     "jacobianoMin": 0.859
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.046,
+     "maxDeltaNivel": 42,
+     "campoMaxDIP": 0.0137,
+     "campoMaxPx": 2.49,
+     "trava": 1,
+     "jacobianoMin": 0.877
+    }
+   }
+  },
+  {
+   "procedimento": "lidCheek",
+   "parametro": "intensity",
+   "valor": 1,
+   "ganho": 1.4,
+   "gamma": 1,
+   "vistaAlvo": "oblique",
+   "faixaAlvoDIP": [
+    0.012,
+    0.035
+   ],
+   "vistas": {
+    "frontal": {
+     "pixelsAlteradosPct": 0.009,
+     "maxDeltaNivel": 15,
+     "campoMaxDIP": 0.0055,
+     "campoMaxPx": 0.65,
+     "trava": 1,
+     "jacobianoMin": 0.935
+    },
+    "obliqua+45": {
+     "pixelsAlteradosPct": 0.005,
+     "maxDeltaNivel": 25,
+     "campoMaxDIP": 0.016,
+     "campoMaxPx": 2.52,
+     "trava": 1,
+     "jacobianoMin": 0.837
+    },
+    "obliqua-45": {
+     "pixelsAlteradosPct": 0.057,
+     "maxDeltaNivel": 78,
+     "campoMaxDIP": 0.0137,
+     "campoMaxPx": 2.49,
+     "trava": 1,
+     "jacobianoMin": 0.86
+    }
+   }
+  }
+ ]
+}

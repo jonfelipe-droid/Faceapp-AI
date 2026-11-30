@@ -333,37 +333,54 @@ export function displaceAt(def: Deformation2D, x: number, y: number, out: Float6
   out[1] *= def.safetyScale;
 }
 
-/** Menor determinante do jacobiano de (identidade + k·campo) numa grade sobre a região deformada. */
-export function minJacobianDet(def: Deformation2D, step: number, k = 1): number {
-  if (!def.bbox || !def.fields.length) return 1;
+/** Jacobiano do campo (∂u/∂x, ∂u/∂y, ∂v/∂x, ∂v/∂y) numa grade sobre a região deformada — calculado UMA vez. */
+function jacobianGrid(def: Deformation2D, step: number): Float64Array | null {
+  if (!def.bbox || !def.fields.length) return null;
   const [x0, y0, x1, y1] = def.bbox;
-  let min = Infinity;
+  const out: number[] = [];
   const J = new Float64Array(4);
   for (let y = y0; y <= y1; y += step)
     for (let x = x0; x <= x1; x += step) {
       J.fill(0);
       for (const f of def.fields) jacobianRbf2(f, x, y, J);
-      const det = (1 + k * J[0]) * (1 + k * J[3]) - k * J[1] * k * J[2];
-      if (det < min) min = det;
+      out.push(J[0], J[1], J[2], J[3]);
     }
+  return Float64Array.from(out);
+}
+
+/** Menor det(I + k·∇u) sobre a grade pré-calculada (a busca da trava reutiliza a mesma grade para todo k). */
+function minDetOnGrid(grid: Float64Array, k: number): number {
+  let min = Infinity;
+  for (let i = 0; i < grid.length; i += 4) {
+    const det = (1 + k * grid[i]) * (1 + k * grid[i + 3]) - k * grid[i + 1] * k * grid[i + 2];
+    if (det < min) min = det;
+  }
   return min;
+}
+
+/** Menor determinante do jacobiano de (identidade + k·campo) numa grade sobre a região deformada. */
+export function minJacobianDet(def: Deformation2D, step: number, k = 1): number {
+  const grid = jacobianGrid(def, step);
+  return grid ? minDetOnGrid(grid, k) : 1;
 }
 
 export const MIN_JACOBIAN = 0.35;
 
 function enforceInjective(def: Deformation2D, ipd: number): void {
   const step = Math.max(1, ipd / 40);
-  const m = minJacobianDet(def, step, 1);
+  const grid = jacobianGrid(def, step);
+  if (!grid) return;
+  const m = minDetOnGrid(grid, 1);
   def.minJacobian = m;
   if (m >= MIN_JACOBIAN) return;
   let lo = 0, hi = 1;
   for (let it = 0; it < 12; it++) {
     const mid = (lo + hi) / 2;
-    if (minJacobianDet(def, step, mid) >= MIN_JACOBIAN) lo = mid;
+    if (minDetOnGrid(grid, mid) >= MIN_JACOBIAN) lo = mid;
     else hi = mid;
   }
   def.safetyScale = lo;
-  def.minJacobian = minJacobianDet(def, step, lo);
+  def.minJacobian = minDetOnGrid(grid, lo);
 }
 
 /** Aplica o campo 2D a todos os landmarks da vista. */

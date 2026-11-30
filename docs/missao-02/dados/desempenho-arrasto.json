@@ -1,0 +1,12 @@
+{
+  "quadros": 120,
+  "intervaloMedianoMs": 18,
+  "intervaloP95Ms": 28,
+  "intervaloMaxMs": 39,
+  "tarefasLongas": 0,
+  "tarefaLongaMaxMs": 0,
+  "contextosWebGLAoAbrir": 1,
+  "contextosWebGLCriadosAposNavegar": 9,
+  "contextosWebGLVivos": 1,
+  "nota": "Chromium headless com SwiftShader (sem GPU real)."
+}
