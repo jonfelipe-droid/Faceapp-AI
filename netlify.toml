@@ -7,8 +7,10 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# O Vite já minifica e gera nomes com hash. Sem pós-processamento a Netlify não reescreve o HTML nem injeta
-# scripts próprios (o "Drawer"/HUD), que a CSP do app barraria e que é código de terceiros numa página de privacidade.
+# O Vite já minifica e gera nomes com hash: sem pós-processamento a Netlify serve os arquivos byte a byte como o build
+# (o hash do modelo e do WASM publicados foi conferido). ATENÇÃO: isto NÃO impede a Netlify de injetar o script do "Drawer"
+# (/.netlify/scripts/hud) no HTML — recurso da plataforma, ligado nas configurações do site, não aqui. A CSP do app barra
+# a parte inline dele; ver tests/deploy/deploy.spec.ts.
 [build.processing]
   skip_processing = true
 

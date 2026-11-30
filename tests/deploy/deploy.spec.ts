@@ -61,6 +61,14 @@ test('app publicado: HTTPS, análise local, simulador, câmera e diagnóstico', 
   });
   expect(cam).toBe(true);
 
-  expect(errors, `erros no console: ${errors.join(' | ')}`).toEqual([]);
+  // A Netlify injeta no HTML o script do "Drawer" (/.netlify/scripts/hud), recurso da plataforma que não se desliga pelo
+  // netlify.toml; a CSP do app barra a parte inline dele e o navegador registra UM erro de console. Só esse caso é aceito,
+  // e somente quando a injeção está de fato presente no HTML servido; qualquer outro erro continua reprovando o teste.
+  const html = await (await page.request.get('/')).text();
+  const injected = html.includes('/.netlify/scripts/hud');
+  const known = (e: string) => injected && /Executing inline script violates the following Content Security Policy/.test(e);
+  const unexpected = errors.filter((e) => !known(e));
+  console.log(`[deploy] script do Drawer da Netlify injetado: ${injected}; erros de console conhecidos (CSP barrou o inline): ${errors.length - unexpected.length}`);
+  expect(unexpected, `erros no console: ${unexpected.join(' | ')}`).toEqual([]);
   expect(foreign, `requisições fora da origem publicada: ${foreign.join(', ')}`).toEqual([]);
 });

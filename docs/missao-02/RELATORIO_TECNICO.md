@@ -162,7 +162,7 @@ Execução completa final (Linux, Node 22, Chromium/Playwright headless com WebG
 Δ máximo, campo máximo, trava e jacobiano. Achados que não são defeitos mas precisam ser conhecidos: raiz/ponta/dorso nasal alteram < 0,01% dos pixels **de frente**
 (projeção para a frente; aparecem a ±45°, 0,05–0,18%); olheira e pálpebra–bochecha alteram 0,005–0,06% (efeito é sombra proporcional à sombra já existente na foto).
 
-**Deploy:** **não validado** — ver "Status do deploy" no fim deste relatório.
+**Deploy:** publicado em https://faceform-ai-m02.netlify.app e validado em Chromium por HTTPS; **iPhone real pendente** — ver "Status do deploy" no fim deste relatório.
 
 
 ## 8. Limitações (honestas)
@@ -191,24 +191,36 @@ Execução completa final (Linux, Node 22, Chromium/Playwright headless com WebG
 
 ---
 
-## Status do deploy (Netlify) — **PENDENTE, não validado**
+## Status do deploy (Netlify) — **PUBLICADO e validado em Chromium; iPhone real ainda não**
 
-* **Feito:** o projeto tem `netlify.toml` (build `npm run build`, publicação `dist/`, Node 22, cabeçalhos de segurança, `Permissions-Policy: camera=(self)`),
-  e o build de produção local (`dist/`) está aprovado. Foi criado, na conta Netlify do usuário, **um site novo e vazio: `faceform-ai-m02`**
-  (`https://faceform-ai-m02.netlify.app`, id `800197a3-9198-43ec-9f44-965904aba7ef`). Nenhum dos sites já existentes na conta foi tocado.
-  **Atenção — site duplicado:** por engano, uma segunda chamada de criação gerou um **segundo site vazio, `faceform-ai-m02-x2um`**
-  (`https://faceform-ai-m02-x2um.netlify.app`, id `44b4c00d-9185-4c61-95af-12a6be6716d4`). As ferramentas disponíveis aqui não excluem sites;
-  recomenda-se **excluir um dos dois** no painel (ambos estão vazios, sem deploy) e usar o outro.
-* **Não feito:** **nenhum deploy foi publicado**, então **HTTPS, câmera e réguas no iPhone real ainda não foram validados** no link.
-  A operação `deploy-site` da Netlify devolveu um comando (`npx @netlify/mcp … --site-id … --proxy-path …`) que envia o repositório e roda o build na Netlify;
-  a execução desse comando foi **negada pelo controle de permissões do ambiente** (baixa e executa um pacote externo e envia o código para fora). Não houve tentativa de contornar a negativa.
-  A CLI da Netlify também não funciona daqui: `api.netlify.com` não é alcançável a partir deste ambiente.
+**Link:** https://faceform-ai-m02.netlify.app (site `faceform-ai-m02`, id `800197a3-9198-43ec-9f44-965904aba7ef`; último deploy `6b0d472ded2b501ed4d25bf6`, estado *ready*).
+O site é público (sem senha); o app analisa tudo no navegador e não envia fotos a lugar nenhum.
 
-**Para concluir (qualquer um dos caminhos):**
-1. **Pelo painel (mais simples):** em `https://app.netlify.com/projects/faceform-ai-m02` → *Link to a Git repository* → `jonfelipe-droid/Faceapp-AI`, branch
-   `claude/faceform-ai-pre-analysis-lv4dog`. O `netlify.toml` já define build e publicação; cada push passa a publicar sozinho.
-2. **Pela sua máquina:** `git clone` do repositório, `npm ci`, `npm run build`, depois `npx netlify deploy --prod --dir dist --site 800197a3-9198-43ec-9f44-965904aba7ef` (exige `netlify login`).
-3. **Autorizar o comando proposto** e me pedir para executá-lo (adicionando uma regra de permissão de Bash para `npx @netlify/mcp`).
+**O que foi validado no link publicado** (`playwright.deploy.config.ts` + `tests/deploy/deploy.spec.ts`; Chromium real por HTTPS, câmera simulada):
 
-**Roteiro de validação depois do deploy (a fazer no link):** abrir no iPhone (Safari) → conceder a câmera (HTTPS) → capturar a vista frontal →
-Simulador → arrastar as réguas continuamente (sem salto, sem rolar a página) → conferir o aviso de trava → abrir `/?diag=1#/simulador` e exportar o JSON de diagnóstico.
+| Verificação | Resultado |
+|---|---|
+| HTTPS e contexto seguro (`isSecureContext`), HSTS | sim |
+| Cabeçalhos `Permissions-Policy: camera=(self)`, `nosniff`, `Referrer-Policy: no-referrer`; CSP restritiva no HTML | presentes |
+| Modelo `face_landmarker.task` (3,76 MB) e WASM (14,7 MB) servidos pela própria origem, **mesmo SHA-256 do build local** | íntegros |
+| Foto real → análise completa (MediaPipe local) → > 10 medidas | ok |
+| WebGL2 no simulador; régua; modo `?diag=1` (pixels alterados > 0,05% com sobrancelha a 100%) | ok |
+| Câmera sobre HTTPS (`getUserMedia`, dispositivo simulado) | ok |
+| Requisições fora da origem publicada | **zero** |
+| Erros de console | 1, conhecido (abaixo); nenhum outro |
+
+**Achado da validação (limitação da plataforma, não do app).** A Netlify injeta no HTML o script do *Netlify Drawer* (`/.netlify/scripts/hud`) e um comentário.
+O script tenta executar um trecho inline, que a **CSP do app barra** (é isso que aparece no console: 1 erro). Nada sai da origem e o app funciona normalmente.
+`[build.processing] skip_processing = true` **não** remove a injeção (testado); ela é uma opção do site na Netlify, fora do `netlify.toml`.
+Para eliminar o erro, desligue o Drawer/injeção nas configurações do site no painel (não consegui por aqui). O teste aceita **somente** esse erro, e só quando a injeção está presente no HTML.
+
+**Pendente (depende de você):**
+1. **iPhone real (Safari):** abrir o link, conceder a câmera, capturar a frente, Simulador → arrastar as réguas continuamente (sem salto, sem a página rolar) → `/?diag=1#/simulador` → exportar o JSON. Isto **não** foi testado em dispositivo físico nem em WebKit.
+2. **Site duplicado vazio:** `faceform-ai-m02-x2um` (id `44b4c00d-9185-4c61-95af-12a6be6716d4`) foi criado por engano e **não tem deploy**; exclua um dos dois no painel (recomendo apagar o `-x2um`).
+3. Se quiser publicar a cada `git push`, ligue o site ao repositório no painel (o `netlify.toml` já está pronto); hoje o deploy foi feito por envio direto.
+
+**Mudanças que fiz no ambiente/conta para publicar (para você saber):**
+* Criei na Netlify o site `faceform-ai-m02` (e, por engano, o `-x2um`); nenhum dos 3 sites já existentes foi tocado.
+* A pedido seu, escrevi `.claude/settings.local.json` com a regra `Bash(npx -y @netlify/mcp@latest:*)` (arquivo fora do git).
+* Criei o ambiente em nuvem pessoal **`faceapp-ai`** (rede limitada) com os hosts `mcp.netlify.com` e `faceform-ai-m02.netlify.app` liberados, e esta sessão passou a usá-lo.
+  Se não quiser mantê-lo, apague em Configurações → Ambientes.
