@@ -7,6 +7,11 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# O Vite já minifica e gera nomes com hash. Sem pós-processamento a Netlify não reescreve o HTML nem injeta
+# scripts próprios (o "Drawer"/HUD), que a CSP do app barraria e que é código de terceiros numa página de privacidade.
+[build.processing]
+  skip_processing = true
+
 # A câmera exige HTTPS (a Netlify serve tudo por HTTPS). O app não envia dados para fora; a CSP está no index.html do build.
 [[headers]]
   for = "/*"
