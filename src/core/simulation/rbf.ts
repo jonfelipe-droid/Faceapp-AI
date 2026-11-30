@@ -27,7 +27,7 @@ export interface RbfField {
 }
 
 /** Decomposição de Cholesky in-place (matriz n×n simétrica positiva-definida). */
-function cholesky(A: Float64Array, n: number): boolean {
+export function cholesky(A: Float64Array, n: number): boolean {
   for (let j = 0; j < n; j++) {
     let s = A[j * n + j];
     for (let k = 0; k < j; k++) s -= A[j * n + k] * A[j * n + k];
@@ -43,7 +43,7 @@ function cholesky(A: Float64Array, n: number): boolean {
   return true;
 }
 
-function choleskySolve(L: Float64Array, n: number, b: Float64Array): Float64Array {
+export function choleskySolve(L: Float64Array, n: number, b: Float64Array): Float64Array {
   const y = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     let s = b[i];
