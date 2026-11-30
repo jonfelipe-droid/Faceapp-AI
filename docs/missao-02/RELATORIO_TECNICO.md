@@ -162,7 +162,7 @@ Execução completa final (Linux, Node 22, Chromium/Playwright headless com WebG
 Δ máximo, campo máximo, trava e jacobiano. Achados que não são defeitos mas precisam ser conhecidos: raiz/ponta/dorso nasal alteram < 0,01% dos pixels **de frente**
 (projeção para a frente; aparecem a ±45°, 0,05–0,18%); olheira e pálpebra–bochecha alteram 0,005–0,06% (efeito é sombra proporcional à sombra já existente na foto).
 
-**Deploy:** ver o fim deste relatório (status do deploy no Netlify).
+**Deploy:** **não validado** — ver "Status do deploy" no fim deste relatório.
 
 
 ## 8. Limitações (honestas)
@@ -188,3 +188,24 @@ Execução completa final (Linux, Node 22, Chromium/Playwright headless com WebG
    o MLS compacto para mandíbula e o ARAP como validador offline — somente com validação em mais rostos.
 4. Calibrar as faixas com **medições antropométricas publicadas** (ler as fontes que não puderam ser acessadas) e, quando houver base, com avaliação profissional.
 5. Estender o modo de diagnóstico com comparação lado a lado de dois conjuntos de parâmetros e exportação em lote (continuando sem fotos).
+
+---
+
+## Status do deploy (Netlify) — **PENDENTE, não validado**
+
+* **Feito:** o projeto tem `netlify.toml` (build `npm run build`, publicação `dist/`, Node 22, cabeçalhos de segurança, `Permissions-Policy: camera=(self)`),
+  e o build de produção local (`dist/`) está aprovado. Foi criado, na conta Netlify do usuário, **um site novo e vazio: `faceform-ai-m02`**
+  (`https://faceform-ai-m02.netlify.app`, id `800197a3-9198-43ec-9f44-965904aba7ef`). Nenhum dos sites já existentes na conta foi tocado.
+* **Não feito:** **nenhum deploy foi publicado**, então **HTTPS, câmera e réguas no iPhone real ainda não foram validados** no link.
+  A operação `deploy-site` da Netlify devolveu um comando (`npx @netlify/mcp … --site-id … --proxy-path …`) que envia o repositório e roda o build na Netlify;
+  a execução desse comando foi **negada pelo controle de permissões do ambiente** (baixa e executa um pacote externo e envia o código para fora). Não houve tentativa de contornar a negativa.
+  A CLI da Netlify também não funciona daqui: `api.netlify.com` não é alcançável a partir deste ambiente.
+
+**Para concluir (qualquer um dos caminhos):**
+1. **Pelo painel (mais simples):** em `https://app.netlify.com/projects/faceform-ai-m02` → *Link to a Git repository* → `jonfelipe-droid/Faceapp-AI`, branch
+   `claude/faceform-ai-pre-analysis-lv4dog`. O `netlify.toml` já define build e publicação; cada push passa a publicar sozinho.
+2. **Pela sua máquina:** `git clone` do repositório, `npm ci`, `npm run build`, depois `npx netlify deploy --prod --dir dist --site 800197a3-9198-43ec-9f44-965904aba7ef` (exige `netlify login`).
+3. **Autorizar o comando proposto** e me pedir para executá-lo (adicionando uma regra de permissão de Bash para `npx @netlify/mcp`).
+
+**Roteiro de validação depois do deploy (a fazer no link):** abrir no iPhone (Safari) → conceder a câmera (HTTPS) → capturar a vista frontal →
+Simulador → arrastar as réguas continuamente (sem salto, sem rolar a página) → conferir o aviso de trava → abrir `/?diag=1#/simulador` e exportar o JSON de diagnóstico.
