@@ -193,7 +193,7 @@ Execução completa final (Linux, Node 22, Chromium/Playwright headless com WebG
 
 ## Status do deploy (Netlify) — **PUBLICADO e validado em Chromium; iPhone real ainda não**
 
-**Link:** https://faceform-ai-m02.netlify.app (site `faceform-ai-m02`, id `800197a3-9198-43ec-9f44-965904aba7ef`; último deploy `6b0d472ded2b501ed4d25bf6`, estado *ready*).
+**Link:** https://faceform-ai-m02.netlify.app (site `faceform-ai-m02`, id `800197a3-9198-43ec-9f44-965904aba7ef`; último deploy `6b0f54368c77852bb7efeb3b` (com a tela inicial "Como funciona"), estado *ready*).
 O site é público (sem senha); o app analisa tudo no navegador e não envia fotos a lugar nenhum.
 
 **O que foi validado no link publicado** (`playwright.deploy.config.ts` + `tests/deploy/deploy.spec.ts`; Chromium real por HTTPS, câmera simulada):
