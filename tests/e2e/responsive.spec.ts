@@ -9,7 +9,7 @@ const SIZES = [
   { name: 'tablet', width: 768, height: 1024, mobile: true },
   { name: 'desktop', width: 1440, height: 900, mobile: false },
 ];
-const ROUTES = ['meu-rosto', 'analise', 'proporcoes', 'harmonizacao', 'simulador', 'future-face', 'relatorio', 'privacidade'];
+const ROUTES = ['meu-rosto', 'analise', 'proporcoes', 'harmonizacao', 'simulador', 'future-face', 'relatorio', 'privacidade', 'como-funciona'];
 
 for (const sz of SIZES) {
   test(`responsividade ${sz.name} (${sz.width}×${sz.height}): sem rolagem horizontal, navegação adequada`, async ({ browser }) => {

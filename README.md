@@ -78,6 +78,7 @@ Documentação: [`docs/PLANO_EXECUCAO.md`](docs/PLANO_EXECUCAO.md) · [`docs/PRI
 
 **Missão de Engenharia 02** (calibração anatômica, motores de deformação, réguas estáveis no celular): relatório em
 [`docs/missao-02/RELATORIO_TECNICO.md`](docs/missao-02/RELATORIO_TECNICO.md) e fases A–F em `docs/missao-02/`.
+**Tela inicial:** a primeira tela é uma apresentação animada de 6 passos (capture → meça → analise → entenda → simule → leve com você), com o consentimento logo abaixo; ela fica disponível depois em *Como funciona* (menu lateral no desktop, botão no topo no celular), rota `#/como-funciona`. Código em `src/ui/components/HowItWorks.tsx` e `src/ui/components/howItWorks/` (SVG + CSS, sem imagens nem rede; respeita *reduzir movimento*).
 **Publicado em:** https://faceform-ai-m02.netlify.app (validação do link: `DEPLOY_URL=<url> npx playwright test -c playwright.deploy.config.ts`).
 **Modo de diagnóstico (desenvolvimento):** abra o app com `?diag=1` (ex.: `/?diag=1#/simulador`) para ver landmarks, âncoras, controles,
 vetores, raios e malhas, métricas por operador e exportar um JSON **sem fotos**. Desativado por padrão.

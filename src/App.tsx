@@ -11,7 +11,8 @@ import { SimulatorScreen } from './ui/screens/SimulatorScreen';
 import { FutureFaceScreen } from './ui/screens/FutureFaceScreen';
 import { ReportScreen } from './ui/screens/ReportScreen';
 import { PrivacyScreen } from './ui/screens/PrivacyScreen';
-import { IconBalance, IconFace, IconHourglass, IconReport, IconRuler, IconScan, IconShield, IconSliders } from './ui/components/Icons';
+import { HowItWorksScreen } from './ui/screens/HowItWorksScreen';
+import { IconBalance, IconFace, IconHourglass, IconInfo, IconReport, IconRuler, IconScan, IconShield, IconSliders } from './ui/components/Icons';
 import type { ViewId } from './core/types';
 
 const NAV: { route: Route; label: string; short: string; icon: ReactNode }[] = [
@@ -48,6 +49,9 @@ function Nav({ route, className }: { route: Route; className: string }) {
       ))}
       {className === 'sidenav' && (
         <div className="foot">
+          <a className="navlink" href="#/como-funciona" aria-current={route === 'como-funciona' ? 'page' : undefined} style={{ padding: '8px 0' }} data-testid="open-how-side">
+            <IconInfo /> <span>Como funciona</span>
+          </a>
           <a className="navlink" href="#/privacidade" aria-current={route === 'privacidade' ? 'page' : undefined} style={{ padding: '8px 0' }}>
             <IconShield /> <span>Privacidade</span>
           </a>
@@ -120,6 +124,7 @@ export function App() {
     'future-face': <FutureFaceScreen />,
     relatorio: <ReportScreen />,
     privacidade: <PrivacyScreen />,
+    'como-funciona': <HowItWorksScreen />,
   };
   return (
     <div className="shell">
@@ -127,9 +132,14 @@ export function App() {
       <div className="main">
         <header className="topbar no-print">
           <Brand />
-          <button className="btn ghost sm" onClick={() => go('privacidade')} aria-label="Privacidade e dados">
-            <IconShield /> Privacidade
-          </button>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="btn ghost sm" onClick={() => go('como-funciona')} aria-label="Como o app funciona" data-testid="open-how">
+              <IconInfo /> Como funciona
+            </button>
+            <button className="btn ghost sm" onClick={() => go('privacidade')} aria-label="Privacidade e dados">
+              <IconShield /> Privacidade
+            </button>
+          </div>
         </header>
         <main className="page" key={route}>
           {screens[route]}
