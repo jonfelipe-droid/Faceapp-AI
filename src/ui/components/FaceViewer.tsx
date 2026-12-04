@@ -1,3 +1,4 @@
+import { dec } from '../../core/format';
 import { useRef, useState } from 'react';
 import type { CaptureEntry } from '../../app/pipeline';
 import { useApp } from '../../app/store';
@@ -70,7 +71,7 @@ export function FaceViewer({ entry, showAnalysis, editHairline, testId, compact 
           </div>
           <div className="muted num">
             Ponto #{info.i} · x {a.landmarks[info.i * 3].toFixed(0)} px, y {a.landmarks[info.i * 3 + 1].toFixed(0)} px
-            {u !== undefined && u > 0 && ` · incerteza ±${u.toFixed(1)} px`}
+            {u !== undefined && u > 0 && ` · incerteza ±${dec(u, 1)} px`}
           </div>
           <div className="tiny" style={{ marginTop: 4 }}>
             <span className="chip ok">{PROVENANCE_LABEL.observed}</span> coordenada detectada na foto

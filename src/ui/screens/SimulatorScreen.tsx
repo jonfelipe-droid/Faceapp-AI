@@ -1,3 +1,4 @@
+import { dec } from '../../core/format';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { computeFaceFrame } from '../../core/analysis/faceFrame';
 import { computeMeasurements, type Measurement } from '../../core/analysis/measurements';
@@ -367,7 +368,7 @@ export function SimulatorScreen() {
               {skinCompare && (
                 <table className="data num tiny" data-testid="skin-compare-table">
                   <thead><tr><th>Indicador</th><th>Antes</th><th>Simulado</th></tr></thead>
-                  <tbody>{skinCompare.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.before?.toFixed(2) ?? '—'}</td><td>{r.after?.toFixed(2) ?? '—'}</td></tr>)}</tbody>
+                  <tbody>{skinCompare.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.before != null ? dec(r.before, 2) : '—'}</td><td>{r.after != null ? dec(r.after, 2) : '—'}</td></tr>)}</tbody>
                 </table>
               )}
             </div>

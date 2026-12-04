@@ -3,6 +3,7 @@
  * indicadores realmente calculados — com origem (observado/estimado/manual/indisponível) — e leva ao
  * módulo completo. Quando um valor não existe, o cartão diz por quê, em vez de preencher.
  */
+import { dec } from '../../core/format';
 import { Fragment } from 'react';
 import { VIEW_IDS } from '../../core/types';
 import type { Measurement } from '../../core/analysis/measurements';
@@ -57,7 +58,7 @@ export function DiagnosisSummary({ onTab }: { onTab: (t: DiagTab) => void }) {
           </div>
           <dl className="dx-kv">
             <dt>Vistas</dt><dd className="num">{nViews} de 5</dd>
-            <dt>Detecção</dt><dd className="num">{fr.detection ? `${fr.detection.passes} passagens${uncMean !== null ? ` · ±${uncMean.toFixed(1)} px` : ''}` : 'pontos manuais'}</dd>
+            <dt>Detecção</dt><dd className="num">{fr.detection ? `${fr.detection.passes} passagens${uncMean !== null ? ` · ±${dec(uncMean, 1)} px` : ''}` : 'pontos manuais'}</dd>
           </dl>
           <p className="small dx-prov-line"><span className="muted">Medidas: </span><span className="num" data-testid="dx-provenance">{prov.observed} observadas · {prov.estimated} estimadas · {prov.manual} manuais · {prov.unavailable} indisponíveis</span></p>
           <button className="linkish" onClick={() => go('meu-rosto')}>Ver controle de qualidade</button>

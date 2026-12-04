@@ -1,3 +1,4 @@
+import { dec } from '../../core/format';
 import type { CaptureEntry } from '../../app/pipeline';
 import { VIEW_LABEL } from '../../core/capture/pose';
 
@@ -34,8 +35,8 @@ export function QualityPanel({ entry, onAnnotate }: { entry: CaptureEntry; onAnn
           </div>
           <hr className="divider" />
           <div className="small muted num">
-            Pose: giro {a.pose.yaw.toFixed(1)}°, inclinação {a.pose.pitch.toFixed(1)}°, rotação {a.pose.roll.toFixed(1)}° · {entry.detection.passes} passagens de inferência
-            {meanUnc !== null && ` · incerteza média dos pontos ±${meanUnc.toFixed(1)} px`}
+            Pose: giro {dec(a.pose.yaw, 1)}°, inclinação {dec(a.pose.pitch, 1)}°, rotação {dec(a.pose.roll, 1)}° · {entry.detection.passes} passagens de inferência
+            {meanUnc !== null && ` · incerteza média dos pontos ±${dec(meanUnc, 1)} px`}
           </div>
         </>
       )}

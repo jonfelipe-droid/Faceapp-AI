@@ -6,6 +6,7 @@
  *  - possível influência de ILUMINAÇÃO (luz lateral).
  * Assimetrias leves são universais e NÃO são classificadas como problema.
  */
+import { dec } from '../format';
 import { pt } from '../geometry/vec';
 import { LM, SYMMETRY_REGION_PAIRS_R, mirrorIndex } from '../landmarks/anatomy';
 import type { LandmarkArray } from '../types';
@@ -126,7 +127,7 @@ export function analyzeSymmetry(
     'Todo rosto humano apresenta pequenas assimetrias; elas fazem parte da identidade e, isoladamente, não indicam necessidade de intervenção.',
   ];
   if (overall.poseComponent > 0.8)
-    notes.push(`Parte da assimetria medida (≈${overall.poseComponent.toFixed(1)}% da DIP) é explicada pela posição da cabeça, não pela anatomia.`);
+    notes.push(`Parte da assimetria medida (≈${dec(overall.poseComponent, 1)}% da DIP) é explicada pela posição da cabeça, não pela anatomia.`);
   if (lightingAffected) notes.push('A iluminação está desigual entre os lados: sombras podem simular diferenças de volume.');
   if (Object.values(exprByRegion).some(Boolean)) notes.push('Há sinais de expressão assimétrica; regiões afetadas devem ser reavaliadas com rosto neutro.');
   return { frame, overall, regions, vertical, deviation, halfFaceRatio, notes };

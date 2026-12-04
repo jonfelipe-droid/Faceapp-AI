@@ -63,3 +63,17 @@ envelhecimento, 3D, persistência cifrada, guarda de saída e CSP, exportações
 Fontes do PDF: Inter Light/Regular/SemiBold (SIL OFL 1.1), subconjunto Latin gerado a partir de `fonts-inter` 4.0
 (~88 KB cada), em `public/fonts/pdf/` com a licença ao lado. São buscadas na própria origem do app; a política de
 URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`connect-src 'self'`).
+
+## Registro de execução
+
+| Etapa | Commit | O que entrou | Testes ao final |
+|---|---|---|---|
+| E0 | `86b1e30` | este plano e o checkpoint | — |
+| E1a | `2fdbfbc` | cores em variáveis (sem mudança visual) | suítes completas |
+| E1b+E2 | `f27c578` | zonas clara/técnica, marca, Inter, entrada, voz, consentimento em 4 partes | suítes completas |
+| E3 | `6984794` | captura sequencial guiada das 5 vistas | 348 unitários · 73 E2E |
+| E7–E8 | `f22bb1d` | PDF (pdfmake) + folha nativa de compartilhamento; aviso de privacidade | 352 · afetados 31/31 |
+| E4 | `94d0cfe` | "Analisando seu rosto" com etapas reais | afetados verdes |
+| E5 | `6712880` | diagnóstico em cartões; equilíbrio de base fora do app/JSON; zoom pela roda não rola a página | 355 · 80 E2E |
+| E6 | `55da94e` | "Simulando: …" no simulador | afetados verdes |
+| E9 | (ver log) | vírgula decimal nos textos exibidos; respiro sob o topo no celular; "Simulando" com altura fixa (réguas estáveis); revisão em iPhone SE/15, iPad e desktop sem rolagem horizontal | 355 · 76 E2E + 22 reexecutados após a correção |

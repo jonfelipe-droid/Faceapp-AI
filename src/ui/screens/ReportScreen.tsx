@@ -1,3 +1,4 @@
+import { dec } from '../../core/format';
 import { useMemo, useState } from 'react';
 import { VIEW_LABEL } from '../../core/capture/pose';
 import { CATEGORY_TITLE } from '../../core/harmony/catalog';
@@ -101,7 +102,7 @@ export function ReportScreen() {
           <div className="card">
             <h2 className="display" style={{ fontSize: 24 }}>Simetria</h2>
             <p className="small muted">{fr.symmetry.notes.join(' ')}</p>
-            <p className="small">Geral: {fr.symmetry.overall.corrected?.toFixed(1) ?? fr.symmetry.overall.raw.toFixed(1)}% da DIP (sem pose) — {fr.symmetry.overall.verdict}.</p>
+            <p className="small">Geral: {dec(fr.symmetry.overall.corrected ?? fr.symmetry.overall.raw, 1)}% da DIP (sem pose) — {fr.symmetry.overall.verdict}.</p>
           </div>
         )}
         <div className="card">

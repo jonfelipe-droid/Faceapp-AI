@@ -2,6 +2,7 @@
  * Relatório individual. Estrutura pura + exportação HTML autocontida (sem recursos externos).
  * As fotos só entram no arquivo se o usuário escolher incluí-las.
  */
+import { dec } from '../format';
 import type { ViewAnalysis } from '../analysis/analyzeView';
 import type { Measurement } from '../analysis/measurements';
 import { VIEW_LABEL } from '../capture/pose';
@@ -30,14 +31,14 @@ export const REPORT_DISCLAIMERS = [
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function fmtMeasure(m: Pick<Measurement, 'unit'>, v: number): string {
-  return m.unit === 'ratio' ? v.toFixed(2) : m.unit === 'deg' ? `${v.toFixed(1)}°` : m.unit === 'index' ? v.toFixed(0) : m.unit === 'pctIpd' ? `${v.toFixed(0)}% DIP` : `${v.toFixed(1)}%`;
+  return m.unit === 'ratio' ? dec(v, 2) : m.unit === 'deg' ? `${dec(v, 1)}°` : m.unit === 'index' ? v.toFixed(0) : m.unit === 'pctIpd' ? `${v.toFixed(0)}% DIP` : `${dec(v, 1)}%`;
 }
 
 function measuresTable(ms: Measurement[]): string {
   const rows = ms
     .map((m) => {
       const ref = referenceFor(m.id);
-      return `<tr><td>${esc(m.label)}</td><td>${m.value === null ? '—' : esc(fmtMeasure(m, m.value))}${m.value !== null && m.uncertainty !== null ? ` <small>± ${esc(m.uncertainty.toFixed(m.unit === 'ratio' ? 2 : 1))}</small>` : ''}${m.mm ? `<br><small>≈ ${m.mm.value.toFixed(0)} mm (escala estimada)</small>` : ''}</td><td>${esc(PROVENANCE_LABEL[m.provenance])}</td><td>${m.value === null ? esc(m.reason ?? '') : `${Math.round(m.confidence * 100)}%`}</td><td>${ref ? `${esc(fmtMeasure(m, ref.min))}–${esc(fmtMeasure(m, ref.max))}` : '—'}</td></tr>`;
+      return `<tr><td>${esc(m.label)}</td><td>${m.value === null ? '—' : esc(fmtMeasure(m, m.value))}${m.value !== null && m.uncertainty !== null ? ` <small>± ${esc(dec(m.uncertainty, m.unit === 'ratio' ? 2 : 1))}</small>` : ''}${m.mm ? `<br><small>≈ ${m.mm.value.toFixed(0)} mm (escala estimada)</small>` : ''}</td><td>${esc(PROVENANCE_LABEL[m.provenance])}</td><td>${m.value === null ? esc(m.reason ?? '') : `${Math.round(m.confidence * 100)}%`}</td><td>${ref ? `${esc(fmtMeasure(m, ref.min))}–${esc(fmtMeasure(m, ref.max))}` : '—'}</td></tr>`;
     })
     .join('');
   return `<table><thead><tr><th>Medida</th><th>Valor</th><th>Origem</th><th>Confiança</th><th>Faixa</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -57,7 +58,7 @@ export function reportHtml(r: ReportInput): string {
     sections.push(`<section><h2>Estrutura e proporções (frontal)</h2>${measuresTable(fr.measurements)}</section>`);
     if (fr.symmetry) {
       const s = fr.symmetry;
-      sections.push(`<section><h2>Simetria</h2><p>${s.notes.map(esc).join(' ')}</p><table><thead><tr><th>Região</th><th>Medida</th><th>Sem pose</th><th>Leitura</th></tr></thead><tbody>${[s.overall, ...s.regions].map((x) => `<tr><td>${esc(x.region)}</td><td>${x.raw.toFixed(1)}%</td><td>${x.corrected !== null ? x.corrected.toFixed(1) + '%' : '—'}</td><td>${esc(x.verdict)}${[x.expressionNote, x.lightingNote, x.poseNote].filter(Boolean).map((n) => `<br><small>${esc(n)}</small>`).join('')}</td></tr>`).join('')}</tbody></table></section>`);
+      sections.push(`<section><h2>Simetria</h2><p>${s.notes.map(esc).join(' ')}</p><table><thead><tr><th>Região</th><th>Medida</th><th>Sem pose</th><th>Leitura</th></tr></thead><tbody>${[s.overall, ...s.regions].map((x) => `<tr><td>${esc(x.region)}</td><td>${dec(x.raw, 1)}%</td><td>${x.corrected !== null ? dec(x.corrected, 1) + '%' : '—'}</td><td>${esc(x.verdict)}${[x.expressionNote, x.lightingNote, x.poseNote].filter(Boolean).map((n) => `<br><small>${esc(n)}</small>`).join('')}</td></tr>`).join('')}</tbody></table></section>`);
     }
   }
   for (const v of ['obliqueLeft', 'obliqueRight', 'profileLeft', 'profileRight'] as ViewId[]) {

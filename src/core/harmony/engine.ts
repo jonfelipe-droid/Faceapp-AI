@@ -9,6 +9,7 @@
  *  4. Viés conservador: escolhe a MENOR intensidade que alcança ≥75% do ganho máximo.
  *  5. Sem ganho líquido ou confiança insuficiente → nenhuma sugestão para aquela característica.
  */
+import { dec } from '../format';
 import { computeFaceFrame } from '../analysis/faceFrame';
 import { computeMeasurements, type Measurement } from '../analysis/measurements';
 import { estimatedProfileFromFrontal, type ViewAnalysis } from '../analysis/analyzeView';
@@ -138,7 +139,7 @@ function identityCost(params: SimParams, g: ViewGeom): number {
 }
 
 const fmt = (v: number, unit: string) =>
-  unit === 'deg' ? `${v.toFixed(0)}°` : unit === 'ratio' ? v.toFixed(2) : unit === 'index' ? v.toFixed(0) : `${v.toFixed(1)}%`;
+  unit === 'deg' ? `${v.toFixed(0)}°` : unit === 'ratio' ? dec(v, 2) : unit === 'index' ? v.toFixed(0) : `${dec(v, 1)}%`;
 
 export function runHarmony(frontal: ViewAnalysis, profileViews: ViewAnalysis[] = []): HarmonyReport {
   const notes: string[] = [

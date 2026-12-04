@@ -1,3 +1,4 @@
+import { dec } from '../../core/format';
 import { useState } from 'react';
 import type { Measurement, MeasurementGroup } from '../../core/analysis/measurements';
 import { VIEW_LABEL } from '../../core/capture/pose';
@@ -21,11 +22,11 @@ const ORDER: MeasurementGroup[] = ['vertical', 'horizontal', 'ratio', 'angle', '
 export function fmtValue(m: Pick<Measurement, 'unit'>, v: number): string {
   switch (m.unit) {
     case 'ratio':
-      return v.toFixed(2);
+      return dec(v, 2);
     case 'deg':
-      return `${v.toFixed(1)}°`;
+      return `${dec(v, 1)}°`;
     case 'pctFace':
-      return `${v.toFixed(1)}%`;
+      return `${dec(v, 1)}%`;
     case 'pctIpd':
       return `${v.toFixed(0)}% DIP`;
     case 'index':
@@ -70,7 +71,7 @@ function MeasurementItem({ m, selected, onSelect }: { m: Measurement; selected: 
       <div className="row tiny" style={{ marginTop: 4, gap: 6 }}>
         <span className={`chip ${PROV_CLASS[m.provenance]}`} data-testid={`prov-${m.id}`}>{PROVENANCE_LABEL[m.provenance]}</span>
         {m.derived3d && <span className="chip">Profundidade inferida</span>}
-        {m.value !== null && m.uncertainty !== null && <span className="muted num">± {m.unit === 'deg' ? `${m.uncertainty.toFixed(1)}°` : m.uncertainty.toFixed(m.unit === 'ratio' ? 2 : 1)}</span>}
+        {m.value !== null && m.uncertainty !== null && <span className="muted num">± {m.unit === 'deg' ? `${dec(m.uncertainty, 1)}°` : dec(m.uncertainty, m.unit === 'ratio' ? 2 : 1)}</span>}
         {m.mm && <span className="muted num">≈ {m.mm.value.toFixed(0)} ± {m.mm.uncertainty.toFixed(0)} mm (escala pela íris)</span>}
         {m.value !== null && (
           <span className="row" style={{ gap: 6 }}>

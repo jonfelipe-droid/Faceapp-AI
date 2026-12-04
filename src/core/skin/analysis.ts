@@ -9,6 +9,7 @@
  *  - cada indicador tem confiança dependente de resolução, nitidez, iluminação e expressão;
  *  - o módulo NUNCA classifica lesões nem sugere tratamento automático.
  */
+import { dec } from '../format';
 import { gaussianBlur, polygonMask, type ImageDataLike } from '../geometry/raster';
 import { median, pt } from '../geometry/vec';
 import {
@@ -483,7 +484,7 @@ export function analyzeSkin(
   const lumDiff = Math.abs(lr - ll);
   findings.push({
     id: 'luminosity', label: LABEL.luminosity, value: lumDiff, level: levelOf(lumDiff, 6, 12),
-    explanation: `${EXPLAIN.luminosity} Brilho especular em ${((100 * spec) / skinArea).toFixed(1)}% da pele.`,
+    explanation: `${EXPLAIN.luminosity} Brilho especular em ${dec((100 * spec) / skinArea, 1)}% da pele.`,
     confidence: 0.4 * baseConf, zones: lr < ll ? ['Bochecha direita (mais escura)'] : ['Bochecha esquerda (mais escura)'],
   });
 

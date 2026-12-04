@@ -97,7 +97,7 @@ test.describe('simulador', () => {
     await page.getByTestId('skin-compare').click();
     await expect(page.getByTestId('skin-compare-table')).toContainText('Uniformidade de tom');
     const rows = await page.getByTestId('skin-compare-table').locator('tbody tr').allInnerTexts();
-    const tone = rows.find((r) => r.includes('Uniformidade'))!.split('\t').map(Number);
+    const tone = rows.find((r) => r.includes('Uniformidade'))!.split('\t').map((t) => Number(t.replace(',', '.'))); // tela usa vírgula decimal
     expect(tone[2]).toBeLessThan(tone[1]); // tom simulado mais uniforme (menor variação)
     g.assertClean();
   });

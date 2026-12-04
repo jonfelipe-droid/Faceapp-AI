@@ -12,6 +12,7 @@
  * As etapas 3 e 4 são as mesmas de store.recompute(); repeti-las aqui produz exatamente o mesmo resultado
  * (determinístico) e é o que a tela mostra acontecendo.
  */
+import { dec } from '../core/format';
 import { checkConsistency, type ConsistencyItem } from '../core/capture/consistency';
 import { runHarmony, type HarmonyReport } from '../core/harmony/engine';
 import { analyzeSkin, type SkinReport } from '../core/skin/analysis';
@@ -61,7 +62,7 @@ function viewsSummary(captures: Partial<Record<ViewId, CaptureEntry>>): string {
       for (let i = 0; i < unc.length; i++) mean += unc[i];
       mean /= unc.length;
     }
-    return `${c.detection.passes} passagem(ns)${unc ? `, incerteza ±${mean.toFixed(1)} px` : ''}`;
+    return `${c.detection.passes} passagem(ns)${unc ? `, incerteza ±${dec(mean, 1)} px` : ''}`;
   });
   const n = VIEW_IDS.filter((v) => captures[v]).length;
   return `${n} de 5 vistas · ${parts[0] ?? ''} na frontal`;
