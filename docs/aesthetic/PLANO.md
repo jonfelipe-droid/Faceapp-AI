@@ -1,0 +1,55 @@
+# Aesthetic — plano de adaptação aprovado (FaceForm AI → Aesthetic)
+
+Evolução do FaceForm AI para a experiência **Aesthetic Signature (A + C)**, preservando motores, cálculos,
+calibração e funcionalidades. Não é uma reconstrução.
+
+## Checkpoints de segurança
+
+| Checkpoint | Commit | Estado |
+|---|---|---|
+| Antes da adaptação Aesthetic | `026166d` (tag local `checkpoint-pre-aesthetic`) | 338/338 unitários · 62/62 E2E · tipagem e build aprovados |
+
+O proxy deste ambiente só aceita envio da branch de trabalho (tags são recusadas); o commit acima está no
+GitHub e é o ponto de retorno. Cada etapa abaixo termina com um commit próprio e as suítes completas verdes.
+
+## Decisões aprovadas
+
+1. **Sem pontuação geral** de beleza ou harmonia (nem por categoria). Só indicadores técnicos reais: medidas,
+   proporções, simetria, estrutura, pele — com faixa de referência, origem e confiança.
+2. **Tema híbrido:** zona **clara** (nude, champagne, bege) na apresentação, personalização, consentimento e
+   captura; zona **técnica** (azul profundo, azul acinzentado, grafite) em processamento, diagnóstico,
+   medidas, 3D, simulação e Future Face. Dourado só em detalhes. Contraste WCAG AA.
+3. **Relatório:** PDF gerado por **biblioteca** (dependência justificada; tipografia, fotos, tabelas, paginação,
+   identidade) + **compartilhamento nativo** do aparelho (WhatsApp, e-mail…), com fallback de download.
+   Opção de incluir fotos (e mapas de pontos). Sem links próprios.
+4. **Nome:** "Aesthetic" em toda a experiência visível. Identificadores internos preservados
+   (`faceform.*` no localStorage, `faceform-secure` no IndexedDB, `__faceform` dos testes, URL atual da Netlify).
+5. **Equilíbrio de base:** só uso técnico interno — fora do app, do PDF e do JSON exportado.
+6. **Consentimento** antes da primeira captura, separado em: idade, processamento, armazenamento opcional e
+   autorização de compartilhamento (a cada envio). Privacidade acessível desde a entrada. Nenhuma foto é acessada
+   ou processada antes da autorização.
+7. **Presets** (Natural/Equilibrado/Definido): **não** nesta fase. Só as réguas existentes.
+8. **Imagens:** ilustrações SVG na captura guiada; composição elegante na apresentação com espaços para fotos
+   editoriais licenciadas no futuro; fotos reais do usuário nas análises.
+
+## Preservação (não alterar sem justificativa técnica)
+
+Motor de visão (MediaPipe local + TTA), captura guiada e suas **17 verificações de qualidade**, as **5 vistas**,
+importação, vídeo e marcação manual, medidas com proveniência, simetria, pele, harmonia, simulação e calibração,
+envelhecimento, 3D, persistência cifrada, guarda de saída e CSP, exportações HTML/JSON/impressão.
+
+## Etapas
+
+| Etapa | Conteúdo | Tipo | Complexidade |
+|---|---|---|---|
+| E0 | Checkpoint e plano | — | P |
+| E1 | Zonas de cor, logo, tipografia, renomeação visível | Visual | M |
+| E2 | Entrada, personalização, consentimento contextual, espaço para pagamento futuro | Estrutural | M |
+| E3 | Captura sequencial sobre o modo guiado existente | Fluxo | G |
+| E4 | Processamento com etapas reais | Estrutural | M |
+| E5 | Diagnóstico em cartões, sem nota geral | Visual | M |
+| E6 | Simulação e Future Face na zona técnica | Visual | P-M |
+| E7 | Relatório PDF + compartilhamento nativo | Estrutural | G |
+| E8 | Privacidade/LGPD | Texto | P-M |
+| E9 | Navegação e responsividade | Visual | M |
+| E10 | Validação final, aparelhos e deploy | Teste | M |
