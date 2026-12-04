@@ -78,6 +78,7 @@ URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`c
 | E6 | `55da94e` | "Simulando: …" no simulador | afetados verdes |
 | E9 | `937edde` | vírgula decimal nos textos exibidos; respiro sob o topo no celular; "Simulando" com altura fixa (réguas estáveis); revisão em iPhone SE/15, iPad e desktop sem rolagem horizontal | 355 · 76 E2E + 22 reexecutados após a correção |
 | E10 | (ver log) | publicação na Netlify (deploy `6b12a3c3…`, https://faceform-ai-m02.netlify.app) | validação do site publicado 1/1; PDF com fotos gerado no site real (7 págs.), sem requisições externas |
+| E11 | (ver log) | entrada com fotografia editorial em tela cheia; jornada Perfil → Privacidade → Captura (indicador de etapas, foto editorial, cartões de perfil com fotos, quatro cartões de consentimento com ícone e interruptor) | lógica de consentimento intacta; sem esferas/rostos geométricos como protagonistas; sem rolagem horizontal em 375×667 |
 
 ### Pendências conhecidas
 
@@ -85,4 +86,4 @@ URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`c
 - O vídeo do app atual não chegou; a revisão foi feita sobre o próprio app.
 - O script "Drawer" que a Netlify injeta no HTML é barrado pela CSP (1 aviso no console): desligar nas
   configurações do site na Netlify. Há um site duplicado (`-x2um`) que pode ser excluído.
-- Fotos da tela de personalização (feminino/masculino/neutro) em `src/assets/voice/`, fornecidas pelo cliente; confirmar a licença de uso. Espaços para fotos editoriais da entrada prontos (`EDITORIAL_PHOTOS` vazio); monetização só como espaço no fluxo.
+- Fotos da tela de personalização (feminino/masculino/neutro) em `src/assets/voice/`, fornecidas pelo cliente; confirmar a licença de uso. Foto editorial da entrada/jornada em `src/assets/editorial/` (fornecida pelo cliente; confirmar licença); o bloco 4 (compartilhamento) segue informativo, sem interruptor, para preservar a regra "autorizado a cada envio"; monetização só como espaço no fluxo.

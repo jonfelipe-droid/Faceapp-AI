@@ -28,7 +28,7 @@ test.describe('entrada do Aesthetic', () => {
     await expect(entry).toBeVisible();
     await expect(entry).toContainText('Aesthetic');
     await expect(entry).toContainText('Análise, simulação e planejamento estético facial');
-    await expect(page.getByTestId('entry-visual')).toBeVisible();
+    await expect(page.getByTestId('entry-photo')).toBeVisible();
     await expect(page.getByTestId('entry-start')).toBeInViewport();
     await expect(page.getByTestId('how-it-works')).toHaveCount(0); // a apresentação de 6 passos é opcional
     await expect(page).toHaveTitle('Aesthetic');

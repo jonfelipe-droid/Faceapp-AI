@@ -9,6 +9,7 @@ import { go } from '../../app/router';
 import { useApp, type Consent } from '../../app/store';
 import { setPersistenceFlag } from '../../app/persistence';
 import { voiceText } from '../../app/voice';
+import { IconArrowRight, IconCalendar, IconLayers, IconLock, IconShare, IconShield } from '../components/Icons';
 
 const KEY = 'faceform.consent.v1';
 export const CONSENT_VERSION = 2;
@@ -52,43 +53,52 @@ export function ConsentStep() {
   return (
     <div className="onb-narrow stack" data-testid="consent">
       <div>
-        <div className="eyebrow">Etapa 2 de 2 · Privacidade</div>
+        <div className="eyebrow">Etapa 2 de 3 · Privacidade</div>
         <h1 className="display">{voiceText(voice, { f: 'Antes de capturar, fique tranquila', m: 'Antes de capturar, fique tranquilo', n: 'Antes de capturar: sua privacidade primeiro' })}</h1>
         <p className="lede">Fotos do rosto são dado biométrico — dado pessoal sensível (LGPD, art. 5º, II, e art. 11). Por isso pedimos cada autorização separadamente. Você pode rever ou revogar tudo em Privacidade.</p>
       </div>
 
       <div className="consent-list">
-        <section className="consent-item" data-required="true">
-          <div className="ci-head"><span className="ci-n">1</span><h3>Idade</h3><span className="chip tiny">obrigatório</span></div>
-          <label className="toggle">
-            <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} data-testid="consent-adult" />
-            <span className="small">Tenho 18 anos ou mais.</span>
-          </label>
-        </section>
+        <label className="consent-item" data-required="true">
+          <span className="ci-icon"><IconCalendar /></span>
+          <span className="ci-body">
+            <span className="ci-title">Idade <span className="chip tiny">obrigatório</span></span>
+            <span className="ci-text">Tenho 18 anos ou mais.</span>
+          </span>
+          <span className="ci-aside ci-switch toggle"><input type="checkbox" role="switch" aria-label="Tenho 18 anos ou mais" checked={adult} onChange={(e) => setAdult(e.target.checked)} data-testid="consent-adult" /></span>
+        </label>
 
-        <section className="consent-item" data-required="true">
-          <div className="ci-head"><span className="ci-n">2</span><h3>Processamento das imagens</h3><span className="chip tiny">obrigatório</span></div>
-          <label className="toggle">
-            <input type="checkbox" checked={processing} onChange={(e) => setProcessing(e.target.checked)} data-testid="consent-processing" />
-            <span className="small">Autorizo o processamento das minhas imagens faciais <strong>neste aparelho</strong> para gerar a análise, as simulações e o relatório que eu pedir.</span>
-          </label>
-          <p className="tiny muted ci-note">O modelo de visão roda no navegador; não há servidor que receba suas fotos. Sem identificação de pessoas, sem comparação de rostos e sem treinamento de IA.</p>
-        </section>
+        <label className="consent-item" data-required="true">
+          <span className="ci-icon"><IconLayers /></span>
+          <span className="ci-body">
+            <span className="ci-title">Processamento das imagens <span className="chip tiny">obrigatório</span></span>
+            <span className="ci-text">Autorizo o processamento das minhas imagens faciais <strong>neste aparelho</strong> para gerar a análise, as simulações e o relatório que eu pedir.</span>
+            <span className="ci-note">O modelo de visão roda no navegador; não há servidor que receba suas fotos. Sem identificação de pessoas, sem comparação de rostos e sem treinamento de IA.</span>
+          </span>
+          <span className="ci-aside ci-switch toggle"><input type="checkbox" role="switch" aria-label="Autorizo o processamento das imagens neste aparelho" checked={processing} onChange={(e) => setProcessing(e.target.checked)} data-testid="consent-processing" /></span>
+        </label>
 
-        <section className="consent-item">
-          <div className="ci-head"><span className="ci-n">3</span><h3>Armazenamento neste aparelho</h3><span className="chip tiny">opcional</span></div>
-          <label className="toggle">
-            <input type="checkbox" checked={persistence} onChange={(e) => setPersistence(e.target.checked)} data-testid="consent-persistence" />
-            <span className="small">Guardar minhas fotos e análises <strong>cifradas (AES-256)</strong> somente neste aparelho.</span>
-          </label>
-          <p className="tiny muted ci-note">Sem isso, tudo fica só na memória e é apagado ao fechar a página.</p>
-        </section>
+        <label className="consent-item">
+          <span className="ci-icon"><IconLock /></span>
+          <span className="ci-body">
+            <span className="ci-title">Armazenamento neste aparelho <span className="chip tiny">opcional</span></span>
+            <span className="ci-text">Guardar minhas fotos e análises <strong>cifradas (AES-256)</strong> somente neste aparelho.</span>
+            <span className="ci-note">Sem isso, tudo fica só na memória e é apagado ao fechar a página.</span>
+          </span>
+          <span className="ci-aside ci-switch toggle"><input type="checkbox" role="switch" aria-label="Guardar fotos e análises cifradas neste aparelho" checked={persistence} onChange={(e) => setPersistence(e.target.checked)} data-testid="consent-persistence" /></span>
+        </label>
 
         <section className="consent-item" data-testid="consent-sharing">
-          <div className="ci-head"><span className="ci-n">4</span><h3>Compartilhamento</h3><span className="chip tiny info">autorizado a cada envio</span></div>
-          <p className="small" style={{ margin: 0 }}>Nada é compartilhado automaticamente. Quando você exportar ou compartilhar o relatório, confirmará na hora se as fotos vão junto e para qual aplicativo.</p>
+          <span className="ci-icon"><IconShare /></span>
+          <span className="ci-body">
+            <span className="ci-title">Compartilhamento <span className="chip tiny info">autorizado a cada envio</span></span>
+            <span className="ci-text">Nada é compartilhado automaticamente. Quando você exportar ou compartilhar o relatório, confirmará na hora se as fotos vão junto e para qual aplicativo.</span>
+          </span>
+          <span />
         </section>
       </div>
+
+      <p className="consent-trust"><IconShield /> <span><strong>Seus dados, seu controle.</strong> Você pode rever ou revogar tudo em Privacidade.</span></p>
 
       <a href="#/privacidade" className="small" data-testid="consent-read-notice">Ler o aviso de privacidade completo</a>
 
@@ -96,7 +106,7 @@ export function ConsentStep() {
         <button className="btn ghost" onClick={() => go('perfil')}>Voltar</button>
         <span className="spacer" />
         <button className="btn primary" disabled={!processing || !adult} onClick={accept} data-testid="consent-accept">
-          Concordo e ir para a captura
+          Concordo e ir para a captura <IconArrowRight />
         </button>
       </div>
     </div>
