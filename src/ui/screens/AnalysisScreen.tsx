@@ -8,6 +8,8 @@ import { Face3D } from '../components/Face3DLazy';
 import { SymmetryPanel } from '../components/SymmetryPanel';
 import { SkinPanel } from '../components/SkinPanel';
 import { NeedFrontal } from './NeedFrontal';
+import { DiagnosisSummary } from '../components/DiagnosisSummary';
+import { go } from '../../app/router';
 
 type Tab = 'estrutura' | 'simetria' | 'pele' | '3d';
 
@@ -30,11 +32,13 @@ export function AnalysisScreen() {
     <div>
       <div className="page-head">
         <div>
-          <div className="eyebrow">Análise</div>
-          <h1 className="display">Estrutura do seu rosto</h1>
-          <p className="lede">Ative as camadas que quiser — uma de cada vez é mais clara. Toque em um ponto para ver seu nome, coordenadas e incerteza.</p>
+          <div className="eyebrow">Diagnóstico facial</div>
+          <h1 className="display">Seu diagnóstico facial</h1>
+          <p className="lede">Indicadores técnicos reais, cada um com sua origem e confiança — sem nota de beleza. Abaixo, as camadas sobre a sua foto: ative uma de cada vez e toque em um ponto para ver nome, coordenadas e incerteza.</p>
         </div>
+        <button className="btn primary" onClick={() => go('harmonizacao')} data-testid="see-recommendations">Ver possibilidades</button>
       </div>
+      <DiagnosisSummary onTab={setTab} />
       <div className="row" style={{ marginBottom: 14 }}>
         <div className="seg" role="tablist" aria-label="Seções da análise">
           {(['estrutura', 'simetria', 'pele', '3d'] as Tab[]).map((t) => (

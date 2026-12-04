@@ -148,6 +148,21 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
     syncTouchAction();
     paint();
   };
+  // Roda do mouse = zoom da foto, sem rolar a página junto. O onWheel do React é passivo (não pode
+  // cancelar a rolagem), por isso o ouvinte é nativo com passive:false. Mesmo cálculo de zoom de antes.
+  const zoomRef = useRef(zoomAt);
+  zoomRef.current = zoomAt;
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomRef.current(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   // ponteiros: arrasto, pinça e toque
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
@@ -214,10 +229,6 @@ export function ImageStage({ imgW, imgH, draw, onTap, onDrag, children, testId, 
       data-testid={testId}
       aria-label={ariaLabel}
       role="group"
-      onWheel={(e) => {
-        const r = wrap.current!.getBoundingClientRect();
-        zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
-      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

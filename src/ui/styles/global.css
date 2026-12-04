@@ -654,3 +654,25 @@ table.data th { color: var(--muted); font-weight: 500; font-size: 12px; text-tra
 .proc-bar { height: 6px; border-radius: 999px; background: rgba(var(--fg-rgb), 0.1); overflow: hidden; }
 .proc-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--info), var(--accent)); transition: width 300ms ease; }
 .proc-actions { margin-top: 12px; }
+
+/* ---------- resumo do diagnóstico (zona técnica) ---------- */
+.dx { margin: 0 0 18px; }
+.dx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.dx-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(var(--info-rgb), 0.07), transparent 60%), var(--panel); }
+.dx-card h3 { margin: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--info); font-weight: 600; }
+.dx-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.dx-num { font-size: 28px; font-weight: 400; letter-spacing: -0.02em; color: var(--text); }
+.dx-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.dx-kv dt { color: var(--muted); }
+.dx-kv dd { margin: 0; color: var(--text); text-align: right; }
+.dx-kv .dx-prov { display: block; font-size: 11px; line-height: 1.2; }
+.dx-prov-line { margin: 0; color: var(--text); line-height: 1.45; }
+.dx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.dx-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dx-thirds { display: flex; gap: 3px; height: 10px; border-radius: 6px; overflow: hidden; }
+.dx-thirds i { display: block; min-width: 4px; background: var(--info); }
+.dx-thirds i[data-k='1'] { background: var(--accent); }
+.dx-thirds i[data-k='2'] { background: rgba(var(--info-rgb), 0.6); }
+.dx-note { margin: 0; }
+.dx-card .linkish { margin-top: auto; align-self: flex-start; padding-top: 4px; }
+.dx-foot { margin: 10px 0 0; }

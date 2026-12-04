@@ -182,7 +182,7 @@ export function HarmonyScreen() {
               <li>Desconta o quanto a alteração muda a geometria (identidade) e o grau de invasividade.</li>
               <li>Escolhe a menor intensidade que entrega a maior parte do ganho.</li>
             </ol>
-            <p className="tiny muted">Equilíbrio de base: {harmony.baseline.balance.toFixed(3)} · medidas consideradas: {harmony.baseline.considered} · fora da faixa: {harmony.baseline.outOfRange}.</p>
+            <p className="tiny muted" data-testid="harmony-counts">Medidas comparadas com faixas de referência: {harmony.baseline.considered} · fora da faixa: {harmony.baseline.outOfRange}. Diferenças individuais não são defeitos.</p>
           </div>
         </div>
       </div>

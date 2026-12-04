@@ -121,6 +121,18 @@ export function Face3D({ canvas, landmarks, geometry, height = 420 }: Props) {
     ctx.current?.render();
   };
   const drag = useRef<{ x: number; y: number } | null>(null);
+  // aproximar/afastar com a roda sem rolar a página (ouvinte nativo não passivo; mesmo passo de antes)
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      rot.current.dist = Math.max(1.6, Math.min(6, rot.current.dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+      ctx.current?.render();
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [err]);
 
   if (err) return <div className="notice">{err}</div>;
   return (
@@ -141,10 +153,6 @@ export function Face3D({ canvas, landmarks, geometry, height = 420 }: Props) {
           ctx.current?.render();
         }}
         onPointerUp={() => (drag.current = null)}
-        onWheel={(e) => {
-          rot.current.dist = Math.max(1.6, Math.min(6, rot.current.dist * (e.deltaY > 0 ? 1.08 : 0.92)));
-          ctx.current?.render();
-        }}
       />
       <div className="row">
         <div className="seg" role="group" aria-label="Ângulo da visualização 3D">

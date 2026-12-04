@@ -58,8 +58,8 @@ export function DiagnosisSummary({ onTab }: { onTab: (t: DiagTab) => void }) {
           <dl className="dx-kv">
             <dt>Vistas</dt><dd className="num">{nViews} de 5</dd>
             <dt>Detecção</dt><dd className="num">{fr.detection ? `${fr.detection.passes} passagens${uncMean !== null ? ` · ±${uncMean.toFixed(1)} px` : ''}` : 'pontos manuais'}</dd>
-            <dt>Medidas</dt><dd className="num" data-testid="dx-provenance">{prov.observed} observadas · {prov.estimated} estimadas · {prov.manual} manuais · {prov.unavailable} indisponíveis</dd>
           </dl>
+          <p className="small dx-prov-line"><span className="muted">Medidas: </span><span className="num" data-testid="dx-provenance">{prov.observed} observadas · {prov.estimated} estimadas · {prov.manual} manuais · {prov.unavailable} indisponíveis</span></p>
           <button className="linkish" onClick={() => go('meu-rosto')}>Ver controle de qualidade</button>
         </article>
 
@@ -99,7 +99,7 @@ export function DiagnosisSummary({ onTab }: { onTab: (t: DiagTab) => void }) {
           <dl className="dx-kv">
             {['facialIndex', 'jawWidthRatio', 'canthalTilt', 'intercanthal'].map((id) => {
               const m = byId(id);
-              return m ? (<Fragment key={id}><dt>{m.label}</dt><dd><Val m={m} /> <span className="tiny muted">· {PROVENANCE_LABEL[m.provenance].toLowerCase()}</span></dd></Fragment>) : null;
+              return m ? (<Fragment key={id}><dt>{m.label}</dt><dd><Val m={m} /><span className="tiny muted dx-prov">{PROVENANCE_LABEL[m.provenance].toLowerCase()}</span></dd></Fragment>) : null;
             })}
           </dl>
           <button className="linkish" onClick={() => onTab('estrutura')} data-testid="dx-open-estrutura">Ver camadas sobre a foto</button>

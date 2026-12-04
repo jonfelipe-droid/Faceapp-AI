@@ -96,6 +96,21 @@ export function reportHtml(r: ReportInput): string {
 }
 
 /** Dados estruturados (sem imagens) para exportação JSON. */
+/**
+ * Harmonia para exportação: SEM métricas internas do motor (equilíbrio de base e pontuações de ganho),
+ * que servem só para ordenar alternativas — nunca são exibidas nem exportadas (decisão de produto).
+ */
+export function harmonyForExport(h: ReportInput['harmony']) {
+  if (!h) return null;
+  return {
+    notes: h.notes,
+    preserve: h.preserve,
+    measurementsCompared: h.baseline.considered,
+    outsideReferenceRange: h.baseline.outOfRange,
+    opportunities: h.opportunities.map(({ score: _score, ...o }) => o),
+  };
+}
+
 export function reportData(r: ReportInput) {
   const strip = (a: ViewAnalysis) => ({
     view: a.view,
@@ -109,7 +124,7 @@ export function reportData(r: ReportInput) {
     generatedAt: r.generatedAt.toISOString(),
     disclaimers: REPORT_DISCLAIMERS,
     views: Object.fromEntries((Object.entries(r.views) as [ViewId, ViewAnalysis][]).map(([v, a]) => [v, strip(a)])),
-    harmony: r.harmony,
+    harmony: harmonyForExport(r.harmony),
     skin: r.skin ? { findings: r.skin.findings, suggestions: r.skin.suggestions, disclaimers: r.skin.disclaimers } : null,
   };
 }
