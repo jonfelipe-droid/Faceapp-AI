@@ -236,7 +236,7 @@ export function CaptureScreen() {
             <p className="small muted" style={{ margin: '2px 0 0' }}>{VIEW_IDS.filter((x) => !captures[x]).length ? 'Você já pode analisar; as vistas que faltam são opcionais.' : 'Todas as vistas registradas.'}</p>
           </div>
           <div className="row">
-            <button className="btn primary" onClick={() => go('analise')} data-testid="go-analysis">Analisar meu rosto</button>
+            <button className="btn primary" onClick={() => go('analisando')} data-testid="go-analysis">Analisar meu rosto</button>
             <button className="btn" onClick={() => go('proporcoes')}>Proporções</button>
           </div>
         </div>

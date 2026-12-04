@@ -630,3 +630,27 @@ table.data th { color: var(--muted); font-weight: 500; font-size: 12px; text-tra
   .report-main-actions { width: 100%; }
   .report-main-actions .btn { flex: 1 1 0; min-width: 0; }
 }
+
+/* ---------- "Analisando seu rosto" (zona técnica) ---------- */
+.proc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: center; max-width: 1040px; margin: 0 auto; padding: 8px 0 24px; }
+@media (min-width: 880px) { .proc { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 44px; min-height: calc(100svh - 120px); } }
+.proc-visual { display: grid; place-items: center; }
+.proc-face { width: 100%; max-width: 360px; aspect-ratio: 4 / 5; border-radius: 26px; border: 1px solid var(--line-2); background: var(--stage-bg); box-shadow: 0 30px 80px -40px rgba(var(--info-rgb), 0.55), var(--shadow); overflow: hidden; }
+@media (max-width: 879px) { .proc-face { max-width: 230px; } }
+.proc-dot { fill: var(--accent-2); opacity: 0.9; animation: proc-dot 1.6s ease-out both; }
+@keyframes proc-dot { from { opacity: 0; } 40% { opacity: 1; } to { opacity: 0.85; } }
+.proc-scan { fill: rgba(var(--info-rgb), 0.85); animation: proc-scan 2.8s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes proc-scan { from { transform: translateY(0); } to { transform: translateY(88%); } }
+.proc-steps { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 8px; }
+.proc-steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.ps-text { display: grid; gap: 2px; }
+.ps-text strong { font-weight: 600; font-size: 14px; }
+.ps-icon { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-2); margin-top: 1px; position: relative; }
+.proc-steps li[data-status='running'] .ps-icon { border-color: rgba(var(--accent-rgb), 0.3); border-top-color: var(--accent); animation: spin 900ms linear infinite; }
+.proc-steps li[data-status='done'] .ps-icon { background: var(--ok); border-color: var(--ok); }
+.proc-steps li[data-status='done'] .ps-icon::after { content: ''; position: absolute; left: 5px; top: 5px; width: 7px; height: 4px; border: 2px solid var(--bg); border-top: 0; border-right: 0; transform: rotate(-45deg); }
+.proc-steps li[data-status='failed'] .ps-icon { background: var(--bad); border-color: var(--bad); }
+.proc-steps li[data-status='pending'] { opacity: 0.6; }
+.proc-bar { height: 6px; border-radius: 999px; background: rgba(var(--fg-rgb), 0.1); overflow: hidden; }
+.proc-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--info), var(--accent)); transition: width 300ms ease; }
+.proc-actions { margin-top: 12px; }

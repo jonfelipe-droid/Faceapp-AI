@@ -59,7 +59,8 @@ test.describe('captura guiada (sequencial)', () => {
     await expect(step).toHaveAttribute('data-view', 'obliqueRight');
     await expect(page.getByTestId('step-retake')).toBeVisible();
     await page.getByTestId('go-analysis').click();
-    await expect(page).toHaveURL(/#\/analise$/);
+    await expect(page).toHaveURL(/#\/analisando$/);
+    await expect(page).toHaveURL(/#\/analise$/, { timeout: 20_000 }); // abre sozinho ao terminar
     g.assertClean();
   });
 

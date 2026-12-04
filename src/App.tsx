@@ -13,6 +13,7 @@ import { FutureFaceScreen } from './ui/screens/FutureFaceScreen';
 import { ReportScreen } from './ui/screens/ReportScreen';
 import { PrivacyScreen } from './ui/screens/PrivacyScreen';
 import { HowItWorksScreen } from './ui/screens/HowItWorksScreen';
+import { ProcessingScreen } from './ui/screens/ProcessingScreen';
 import { IconBalance, IconFace, IconHourglass, IconInfo, IconReport, IconRuler, IconScan, IconShield, IconSliders } from './ui/components/Icons';
 import type { ViewId } from './core/types';
 import { BrandMark } from './ui/components/BrandMark';
@@ -52,6 +53,7 @@ const ZONE: Record<Route, 'light' | 'tech'> = {
   inicio: 'light',
   perfil: 'light',
   consentimento: 'light',
+  analisando: 'tech',
 };
 
 /** Depois do consentimento, a entrada não se repete: início e consentimento levam a "Meu rosto". */
@@ -161,6 +163,7 @@ export function App() {
     inicio: <ToHome />,
     consentimento: <ToHome />,
     perfil: <VoiceStep settings />,
+    analisando: <ProcessingScreen />,
   };
   return (
     <div className="shell">

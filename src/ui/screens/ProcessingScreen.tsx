@@ -40,7 +40,7 @@ function LivePoints() {
   return (
     <svg className="proc-face" viewBox={`${bx0} ${by0} ${bx1 - bx0} ${by1 - by0}`} role="img" aria-label="Sua foto frontal com os pontos de referência detectados">
       <image href={data.url} x="0" y="0" width={data.w} height={data.h} preserveAspectRatio="none" />
-      <rect x={bx0} y={by0} width={bx1 - bx0} height={by1 - by0} fill="rgba(8, 18, 32, 0.38)" />
+      <rect x="0" y="0" width={data.w} height={data.h} fill="rgba(8, 18, 32, 0.38)" />
       {data.pts.map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r={Math.max(1, (bx1 - bx0) / 180)} className="proc-dot" style={{ animationDelay: `${(i % 156) * 9}ms` }} />
       ))}

@@ -31,6 +31,7 @@ test.describe('fluxo principal', () => {
     expect(info.n).toBe(478 * 3);
     expect(info.passes).toBeGreaterThanOrEqual(4); // TTA executado
     await page.getByTestId('go-analysis').click();
+    await page.getByTestId('processing-continue').click(); // habilita quando as etapas reais terminam
     await expect(page.getByTestId('face-viewer')).toBeVisible();
     await frames(page);
     const withLayers = await stagePixels(page, 'face-viewer');
