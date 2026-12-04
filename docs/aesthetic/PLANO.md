@@ -76,4 +76,13 @@ URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`c
 | E4 | `94d0cfe` | "Analisando seu rosto" com etapas reais | afetados verdes |
 | E5 | `6712880` | diagnóstico em cartões; equilíbrio de base fora do app/JSON; zoom pela roda não rola a página | 355 · 80 E2E |
 | E6 | `55da94e` | "Simulando: …" no simulador | afetados verdes |
-| E9 | (ver log) | vírgula decimal nos textos exibidos; respiro sob o topo no celular; "Simulando" com altura fixa (réguas estáveis); revisão em iPhone SE/15, iPad e desktop sem rolagem horizontal | 355 · 76 E2E + 22 reexecutados após a correção |
+| E9 | `937edde` | vírgula decimal nos textos exibidos; respiro sob o topo no celular; "Simulando" com altura fixa (réguas estáveis); revisão em iPhone SE/15, iPad e desktop sem rolagem horizontal | 355 · 76 E2E + 22 reexecutados após a correção |
+| E10 | (ver log) | publicação na Netlify (deploy `6b12a3c3…`, https://faceform-ai-m02.netlify.app) | validação do site publicado 1/1; PDF com fotos gerado no site real (7 págs.), sem requisições externas |
+
+### Pendências conhecidas
+
+- Teste em iPhone/Android **reais** (câmera, folha de compartilhamento, salvar PDF no Safari): só emulado aqui.
+- O vídeo do app atual não chegou; a revisão foi feita sobre o próprio app.
+- O script "Drawer" que a Netlify injeta no HTML é barrado pela CSP (1 aviso no console): desligar nas
+  configurações do site na Netlify. Há um site duplicado (`-x2um`) que pode ser excluído.
+- Espaços para fotos editoriais licenciadas prontos (`EDITORIAL_PHOTOS` vazio); monetização só como espaço no fluxo.
