@@ -572,3 +572,32 @@ table.data th { color: var(--muted); font-weight: 500; font-size: 12px; text-tra
   .entry-trust { order: 3; }
 }
 .wordmark svg { width: 1.15em; height: 1.15em; flex: none; }
+
+/* ---------- captura guiada: uma vista por vez (zona clara) ---------- */
+.capture-steps { list-style: none; margin: 0 0 14px; padding: 2px 2px 4px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(138px, 1fr); gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.capture-steps::-webkit-scrollbar { display: none; }
+.cstep-btn { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px; align-items: center; text-align: left; padding: 8px; min-height: 64px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; transition: border-color 160ms, box-shadow 160ms; }
+.cstep-btn:hover { border-color: rgba(var(--accent-rgb), 0.6); }
+.cstep[aria-current='step'] .cstep-btn { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22); }
+.cstep-thumb { grid-row: 1 / 3; width: 40px; height: 48px; border-radius: 9px; overflow: hidden; background: var(--thumb-bg); display: grid; place-items: center; }
+.cstep-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cstep-n { font-size: 14px; font-weight: 600; color: var(--muted); }
+.cstep-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.cstep .chip { font-size: 10.5px; padding: 1px 7px; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+.capture-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
+@media (min-width: 760px) { .capture-step { grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr); gap: 30px; padding: 24px; } }
+.cs-visual { margin: 0; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.capture-guide { width: 100%; max-width: 250px; height: auto; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(160px 160px at 50% 45%, rgba(var(--accent-rgb), 0.14), transparent 72%), var(--art-bg); }
+.cs-photo { width: 100%; max-width: 250px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 20px; border: 1px solid var(--line); background: var(--thumb-bg); }
+.cs-instruction { font-size: 15px; margin: 0 0 10px; color: var(--text); }
+.cs-tips { margin: 0 0 16px; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--text-2); }
+.cs-quality { display: grid; gap: 6px; margin-bottom: 16px; justify-items: start; }
+.cs-issues { margin: 0; padding-left: 18px; color: var(--text-2); display: grid; gap: 2px; }
+.cs-actions { gap: 8px; }
+.cg-arrow { animation: cg-nudge 1.6s ease-in-out infinite alternate; }
+@keyframes cg-nudge { from { opacity: 0.4; } to { opacity: 1; } }
+.capture-finish { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.other-ways { display: grid; gap: 8px; margin: 16px 0 4px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line-2); }
+/* topo do celular: só ícones quando não há espaço para os rótulos (os botões mantêm aria-label) */
+@media (max-width: 520px) { .topbar .tb-label { display: none; } .topbar .btn.sm { width: 40px; padding: 0; } }

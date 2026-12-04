@@ -170,10 +170,10 @@ export function App() {
           <Brand />
           <div className="row" style={{ gap: 6 }}>
             <button className="btn ghost sm" onClick={() => go('como-funciona')} aria-label="Como o app funciona" data-testid="open-how">
-              <IconInfo /> Como funciona
+              <IconInfo /> <span className="tb-label">Como funciona</span>
             </button>
             <button className="btn ghost sm" onClick={() => go('privacidade')} aria-label="Privacidade e dados">
-              <IconShield /> Privacidade
+              <IconShield /> <span className="tb-label">Privacidade</span>
             </button>
           </div>
         </header>

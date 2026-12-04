@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { checkConsistency } from '../../core/capture/consistency';
-import { VIEW_LABEL } from '../../core/capture/pose';
+import { VIEW_INSTRUCTION, VIEW_LABEL } from '../../core/capture/pose';
 import { VIEW_IDS, type FaceDetection, type ViewId } from '../../core/types';
 import { loadImageFile } from '../../app/imageIO';
 import { manualProfileEntry, processCanvas, type CaptureEntry, type CaptureSource } from '../../app/pipeline';
@@ -10,6 +10,8 @@ import { sweepVideoFile } from '../../app/videoSweep';
 import { CameraCapture, type CameraMode, type CapturedFrame } from '../components/CameraCapture';
 import { ProfileAnnotator } from '../components/ProfileAnnotator';
 import { IconCamera, IconRotate, IconTrash, IconUpload, IconVideo } from '../components/Icons';
+import { CaptureGuideArt } from '../components/captureGuide';
+import { voiceText } from '../../app/voice';
 import { QualityPanel } from '../components/QualityPanel';
 
 function thumb(c: HTMLCanvasElement): string {
@@ -19,6 +21,43 @@ function thumb(c: HTMLCanvasElement): string {
   t.height = Math.round(c.height * k);
   t.getContext('2d')!.drawImage(c, 0, 0, t.width, t.height);
   return t.toDataURL('image/jpeg', 0.8);
+}
+
+const SHORT: Record<ViewId, string> = { frontal: 'Frontal', obliqueLeft: 'Oblíqua E', obliqueRight: 'Oblíqua D', profileLeft: 'Perfil E', profileRight: 'Perfil D' };
+
+/** Orientações comuns a todas as vistas (enquadramento, luz, expressão) + a específica da vista. */
+function tipsFor(v: ViewId): string[] {
+  return [
+    'Enquadramento: rosto inteiro dentro do oval, a cerca de um braço de distância, câmera na altura dos olhos.',
+    'Luz frontal e uniforme (de frente para uma janela); evite luz lateral forte e contraluz.',
+    'Expressão neutra: boca fechada e relaxada, sem sorrir; olhos abertos.',
+    v.startsWith('profile') ? 'Gire o corpo inteiro e mantenha o queixo nivelado; afaste o cabelo da orelha.' : 'Afaste o cabelo da testa e das orelhas; retire os óculos.',
+  ];
+}
+
+type StepState = 'todo' | 'ok' | 'warn' | 'bad' | 'manual';
+function stepState(c: CaptureEntry | undefined): StepState {
+  if (!c) return 'todo';
+  if (!c.detection) return 'manual';
+  const q = c.analysis.quality;
+  return q.overall === 'ok' ? 'ok' : q.overall === 'warn' ? 'warn' : 'bad';
+}
+const STATE_LABEL: Record<Exclude<StepState, 'todo'>, string> = { ok: 'Qualidade boa', warn: 'Com alertas', bad: 'Reprovada', manual: 'Marcação manual' };
+const STATE_CHIP: Record<Exclude<StepState, 'todo'>, string> = { ok: 'ok', warn: 'warn', bad: 'bad', manual: 'accent' };
+
+/** Resumo do controle de qualidade da vista: verificações técnicas + detectores de expressão. */
+function QualitySummary({ entry }: { entry: CaptureEntry }) {
+  const q = entry.analysis.quality;
+  if (!entry.detection) return <p className="small muted" style={{ margin: 0 }}>Pontos marcados manualmente — as medidas desta vista têm proveniência “manual”.</p>;
+  const ok = q.checks.filter((c) => c.status === 'ok').length;
+  const issues = q.checks.filter((c) => c.status !== 'ok');
+  return (
+    <div className="cs-quality" data-testid="step-quality">
+      <span className={`chip ${q.overall === 'ok' ? 'ok' : q.overall === 'warn' ? 'warn' : 'bad'}`}><span className="dot" /> {q.overall === 'ok' ? 'Qualidade boa' : q.overall === 'warn' ? 'Utilizável, com alertas' : 'Reprovada — refaça'}</span>
+      <span className="small muted">{ok} de {q.checks.length} verificações sem alerta{q.expressionFlags.length ? ` · expressão: ${q.expressionFlags.map((f) => f.label.toLowerCase()).join(', ')}` : ' · expressão neutra'}</span>
+      {issues.length > 0 && <ul className="small cs-issues">{issues.map((c) => <li key={c.id}><strong>{c.label}:</strong> {c.detail}</li>)}</ul>}
+    </div>
+  );
 }
 
 interface Pending {
@@ -31,6 +70,7 @@ interface Pending {
 
 export function CaptureScreen() {
   const captures = useApp((s) => s.captures);
+  const voice = useApp((s) => s.voice);
   const { setCapture, removeCapture, setBusy, notify, setManualPoints } = useApp.getState();
   const [camera, setCamera] = useState<{ mode: CameraMode; targets: ViewId[] } | null>(null);
   const [selected, setSelected] = useState<ViewId>('frontal');
@@ -117,63 +157,102 @@ export function CaptureScreen() {
     <div>
       <div className="page-head">
         <div>
-          <div className="eyebrow">Meu rosto</div>
-          <h1 className="display">Estúdio de captura</h1>
-          <p className="lede">Cinco vistas padronizadas permitem medir proporções frontais e de perfil. Comece pela frontal — é a única obrigatória.</p>
+          <div className="eyebrow">Captura guiada</div>
+          <h1 className="display">Capture seu rosto</h1>
+          <p className="lede">{voiceText(voice, { f: 'Uma vista por vez — você será guiada em cada etapa.', m: 'Uma vista por vez — você será guiado em cada etapa.', n: 'Uma vista por vez, com orientação em cada etapa.' })} A frontal é obrigatória; as outras quatro deixam a análise de perfil e contorno mais completa.</p>
         </div>
       </div>
 
-      <div className="row" style={{ marginBottom: 16 }}>
-        <button className="btn primary" onClick={() => fileRef.current?.click()} data-testid="upload-photos">
-          <IconUpload /> Enviar fotos
-        </button>
-        <button className="btn" onClick={() => setCamera({ mode: 'guided', targets: missing.length ? missing : [...VIEW_IDS] })} data-testid="open-camera">
-          <IconCamera /> Câmera guiada
-        </button>
-        <button className="btn" onClick={() => setCamera({ mode: 'sweep', targets: [...VIEW_IDS] })} data-testid="open-sweep">
-          <IconRotate /> Varredura (girar a cabeça)
-        </button>
-        <button className="btn" onClick={() => videoRef.current?.click()} data-testid="upload-video">
-          <IconVideo /> Enviar vídeo
-        </button>
-        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} data-testid="file-input" />
-        <input ref={slotFileRef} type="file" accept="image/*" hidden onChange={(e) => { void onFiles(e.target.files, slotTarget.current ?? undefined); e.target.value = ''; }} data-testid="slot-file-input" />
-        <input ref={videoRef} type="file" accept="video/*" hidden onChange={(e) => { void onVideo(e.target.files); e.target.value = ''; }} data-testid="video-input" />
-      </div>
-
-      <div className="views" role="list" aria-label="Vistas capturadas">
-        {VIEW_IDS.map((v) => {
+      <ol className="capture-steps" aria-label="Vistas da captura">
+        {VIEW_IDS.map((v, i) => {
           const c = captures[v];
-          const q = c?.analysis.quality;
+          const st = stepState(c);
           return (
-            <div key={v} role="listitem" className={`vslot ${c ? 'filled' : ''}`} data-testid={`slot-${v}`} style={selected === v ? { borderColor: 'rgba(var(--accent-rgb), 0.6)' } : undefined}>
-              <button className="thumb" style={{ border: 0, padding: 0, cursor: 'pointer' }} onClick={() => setSelected(v)} aria-label={`Selecionar ${VIEW_LABEL[v]}`}>
-                {c ? <img src={thumbs[c.id]} alt={`Captura ${VIEW_LABEL[v]}`} /> : <span>Sem captura</span>}
+            <li key={v} className="cstep" data-testid={`slot-${v}`} data-state={st} aria-current={selected === v ? 'step' : undefined}>
+              <button type="button" className="cstep-btn" onClick={() => setSelected(v)} aria-label={`Vista ${i + 1}: ${VIEW_LABEL[v]}${c ? ` — ${STATE_LABEL[st as Exclude<StepState, 'todo'>]}` : ''}`}>
+                <span className="cstep-thumb">{c ? <img src={thumbs[c.id]} alt="" /> : <span className="cstep-n">{i + 1}</span>}</span>
+                <span className="cstep-name">{SHORT[v]}</span>
+                {st !== 'todo' ? (
+                  <span className={`chip tiny ${STATE_CHIP[st]}`} data-testid={`slot-status-${v}`}><span className="dot" /> {STATE_LABEL[st]}</span>
+                ) : (
+                  <span className="chip tiny">{v === 'frontal' ? 'Obrigatória' : 'Opcional'}</span>
+                )}
               </button>
-              <div className="name">{VIEW_LABEL[v]}</div>
-              {c ? (
-                <span className={`chip ${!c.detection ? 'accent' : q!.overall === 'ok' ? 'ok' : q!.overall === 'warn' ? 'warn' : 'bad'}`} data-testid={`slot-status-${v}`}>
-                  <span className="dot" /> {!c.detection ? 'Marcação manual' : q!.overall === 'ok' ? 'Qualidade boa' : q!.overall === 'warn' ? 'Com alertas' : 'Reprovada'}
-                </span>
-              ) : (
-                <span className="chip tiny">{v === 'frontal' ? 'Obrigatória' : 'Opcional'}</span>
+            </li>
+          );
+        })}
+      </ol>
+
+      {(() => {
+        const v = selected;
+        const c = captures[v];
+        const i = VIEW_IDS.indexOf(v);
+        const nextMissing = VIEW_IDS.slice(i + 1).find((x) => !captures[x]) ?? null;
+        const nextAny = i < VIEW_IDS.length - 1 ? VIEW_IDS[i + 1] : null;
+        const required = v === 'frontal';
+        const advance = () => {
+          if (nextMissing) setSelected(nextMissing);
+          else document.getElementById('capture-finish')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        return (
+          <section className="card capture-step" data-testid="capture-step" data-view={v} aria-labelledby="cs-title">
+            <figure className="cs-visual">
+              {c ? <img src={thumbs[c.id]} alt={`Foto registrada: ${VIEW_LABEL[v]}`} className="cs-photo" /> : <CaptureGuideArt view={v} voice={voice} />}
+              <figcaption className="tiny muted">{c ? 'Foto registrada — confira e confirme, ou refaça.' : 'Posição esperada (visão espelhada, como na câmera frontal).'}</figcaption>
+            </figure>
+            <div className="cs-body">
+              <div className="eyebrow">Vista {i + 1} de 5 · {required ? 'obrigatória' : 'opcional'}</div>
+              <h2 className="display" id="cs-title">{VIEW_LABEL[v]}</h2>
+              <p className="cs-instruction">{VIEW_INSTRUCTION[v]}</p>
+              {c ? <QualitySummary entry={c} /> : (
+                <ul className="cs-tips">{tipsFor(v).map((t) => <li key={t}>{t}</li>)}</ul>
               )}
-              <div className="row" style={{ gap: 4 }}>
-                <button className="btn sm icon" title="Capturar com a câmera" aria-label={`Capturar ${VIEW_LABEL[v]} com a câmera`} onClick={() => setCamera({ mode: 'guided', targets: [v] })}>
-                  <IconCamera />
-                </button>
-                <button className="btn sm icon" title="Enviar foto para esta vista" aria-label={`Enviar foto para ${VIEW_LABEL[v]}`} onClick={() => { slotTarget.current = v; slotFileRef.current?.click(); }}>
-                  <IconUpload />
-                </button>
-                {c && (
-                  <button className="btn sm icon danger" title="Excluir foto" aria-label={`Excluir ${VIEW_LABEL[v]}`} onClick={() => { removeCapture(v); notify(`${VIEW_LABEL[v]} excluída.`); }} data-testid={`delete-${v}`}>
-                    <IconTrash />
-                  </button>
+              <div className="row cs-actions">
+                {!c ? (
+                  <>
+                    <button className="btn primary" onClick={() => setCamera({ mode: 'guided', targets: [v] })} aria-label={`Capturar ${VIEW_LABEL[v]} com a câmera`} data-testid="step-camera"><IconCamera /> Abrir câmera guiada</button>
+                    <button className="btn" onClick={() => { slotTarget.current = v; slotFileRef.current?.click(); }} aria-label={`Enviar foto para ${VIEW_LABEL[v]}`} data-testid="step-import"><IconUpload /> Importar foto</button>
+                    {!required && nextAny && <button className="btn ghost" onClick={() => setSelected(nextMissing ?? nextAny)} data-testid="step-skip">Pular esta vista</button>}
+                  </>
+                ) : (
+                  <>
+                    <button className="btn primary" onClick={advance} data-testid="step-confirm">{nextMissing ? `Confirmar e seguir: ${SHORT[nextMissing]}` : 'Confirmar'}</button>
+                    <button className="btn" onClick={() => setCamera({ mode: 'guided', targets: [v] })} aria-label={`Refazer ${VIEW_LABEL[v]} com a câmera`} data-testid="step-retake"><IconCamera /> Refazer</button>
+                    <button className="btn" onClick={() => { slotTarget.current = v; slotFileRef.current?.click(); }} aria-label={`Enviar foto para ${VIEW_LABEL[v]}`} data-testid="step-import"><IconUpload /> Trocar foto</button>
+                    {v.startsWith('profile') && <button className="btn ghost" onClick={() => setAnnotate(v)} data-testid="step-annotate">Marcar pontos manualmente</button>}
+                    <button className="btn sm icon danger" title="Excluir foto" aria-label={`Excluir ${VIEW_LABEL[v]}`} onClick={() => { removeCapture(v); notify(`${VIEW_LABEL[v]} excluída.`); }} data-testid={`delete-${v}`}><IconTrash /></button>
+                  </>
                 )}
               </div>
             </div>
-          );
-        })}
+          </section>
+        );
+      })()}
+
+      {captures.frontal && (
+        <div className="card capture-finish" id="capture-finish" data-testid="capture-finish">
+          <div>
+            <h3 style={{ margin: 0 }}>{Object.keys(captures).length} de 5 vistas registradas</h3>
+            <p className="small muted" style={{ margin: '2px 0 0' }}>{VIEW_IDS.filter((x) => !captures[x]).length ? 'Você já pode analisar; as vistas que faltam são opcionais.' : 'Todas as vistas registradas.'}</p>
+          </div>
+          <div className="row">
+            <button className="btn primary" onClick={() => go('analise')} data-testid="go-analysis">Analisar meu rosto</button>
+            <button className="btn" onClick={() => go('proporcoes')}>Proporções</button>
+          </div>
+        </div>
+      )}
+
+      <div className="other-ways">
+        <span className="small muted">Outras formas de enviar (ex.: fotos feitas por profissional):</span>
+        <div className="row">
+          <button className="btn sm" onClick={() => fileRef.current?.click()} data-testid="upload-photos"><IconUpload /> Importar várias fotos</button>
+          <button className="btn sm" onClick={() => setCamera({ mode: 'guided', targets: missing.length ? missing : [...VIEW_IDS] })} data-testid="open-camera"><IconCamera /> Câmera guiada (todas as vistas)</button>
+          <button className="btn sm" onClick={() => setCamera({ mode: 'sweep', targets: [...VIEW_IDS] })} data-testid="open-sweep"><IconRotate /> Varredura (girar a cabeça)</button>
+          <button className="btn sm" onClick={() => videoRef.current?.click()} data-testid="upload-video"><IconVideo /> Enviar vídeo</button>
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} data-testid="file-input" />
+        <input ref={slotFileRef} type="file" accept="image/*" hidden onChange={(e) => { void onFiles(e.target.files, slotTarget.current ?? undefined); e.target.value = ''; }} data-testid="slot-file-input" />
+        <input ref={videoRef} type="file" accept="video/*" hidden onChange={(e) => { void onVideo(e.target.files); e.target.value = ''; }} data-testid="video-input" />
       </div>
 
       {pending.length > 0 && (
@@ -229,20 +308,7 @@ export function CaptureScreen() {
 
       <div className="grid-2" style={{ marginTop: 16 }}>
         <div className="stack">
-          {sel ? (
-            <QualityPanel entry={sel} onAnnotate={sel.view.startsWith('profile') ? () => setAnnotate(sel.view) : undefined} />
-          ) : (
-            <div className="card">
-              <h3>{VIEW_LABEL[selected]}</h3>
-              <p className="small muted">Ainda sem captura. {selected === 'frontal' ? 'Use uma foto de frente, com luz uniforme, cabelo afastado da testa, sem óculos e expressão neutra.' : 'Opcional — melhora a análise do perfil e do contorno.'}</p>
-            </div>
-          )}
-          {captures.frontal && (
-            <div className="row">
-              <button className="btn primary" onClick={() => go('analise')} data-testid="go-analysis">Ver análise</button>
-              <button className="btn" onClick={() => go('proporcoes')}>Proporções</button>
-            </div>
-          )}
+          {sel && <QualityPanel entry={sel} onAnnotate={sel.view.startsWith('profile') ? () => setAnnotate(sel.view) : undefined} />}
         </div>
         <div className="stack">
           <div className="card">

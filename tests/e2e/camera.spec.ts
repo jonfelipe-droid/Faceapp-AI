@@ -8,7 +8,7 @@ test.describe('câmera', () => {
   test('captura guiada da vista frontal com captura automática por estabilidade', async ({ page }) => {
     const g = guard(page);
     await acceptConsent(page);
-    await page.getByTestId('slot-frontal').getByRole('button', { name: /Capturar Frontal com a câmera/ }).click();
+    await page.getByTestId('capture-step').getByRole('button', { name: /Capturar Frontal com a câmera/ }).click();
     await expect(page.getByTestId('camera')).toBeVisible();
     await expect(page.getByTestId('camera-instruction')).toContainText('Olhe diretamente', { timeout: 30_000 });
     await expect(page.getByTestId('camera')).toContainText('Rosto detectado', { timeout: 30_000 });

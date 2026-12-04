@@ -29,13 +29,15 @@ test.describe('auditoria: todos os controles', () => {
     await page.getByTestId('pending').getByRole('button', { name: 'Oblíqua esquerda' }).click();
     await page.waitForFunction(() => !!(window as any).__faceform.get().captures.obliqueLeft, null, { timeout: 60_000 });
     // upload forçado numa vista incompatível: registrado, mas reprovado no controle de pose (não mede)
-    await page.getByTestId('slot-profileLeft').getByRole('button', { name: /Enviar foto para Perfil esquerdo/ }).click();
+    await page.getByTestId('slot-profileLeft').click();
+    await page.getByTestId('capture-step').getByRole('button', { name: /Enviar foto para Perfil esquerdo/ }).click();
     await page.getByTestId('slot-file-input').setInputFiles(GEN('synthetic/synthetic_yaw45.png'));
     await page.waitForFunction(() => !!(window as any).__faceform.get().captures.profileLeft, null, { timeout: 60_000 });
     await expect(page.getByTestId('slot-status-profileLeft')).toContainText('Reprovada');
     expect(await state<boolean>(page, `(s) => s.captures.profileLeft.analysis.measurements.every((m) => m.value === null)`)).toBe(true);
     await page.getByTestId('delete-profileLeft').click();
     await expect(page.getByTestId('slot-status-profileLeft')).toHaveCount(0);
+    await page.getByTestId('slot-obliqueLeft').click();
     await page.getByTestId('delete-obliqueLeft').click();
     expect(await state<string[]>(page, `(s) => Object.keys(s.captures)`)).toEqual(['frontal']);
     g.assertClean();
