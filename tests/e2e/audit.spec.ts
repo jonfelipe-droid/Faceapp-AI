@@ -178,6 +178,7 @@ test.describe('auditoria: todos os controles', () => {
     await uploadPhoto(page, FX('business-person.png'));
     await page.goto('/#/relatorio');
     await page.evaluate(() => { (window as any).__printed = 0; window.print = () => { (window as any).__printed++; }; });
+    await page.getByTestId('report-more').locator('summary').click();
     await page.getByTestId('print').click();
     expect(await page.evaluate(() => (window as any).__printed)).toBe(1);
     await page.goto('/#/privacidade');

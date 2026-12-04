@@ -32,7 +32,7 @@ const ITEMS: { id: string; title: string; body: string }[] = [
   {
     id: 'exportacao',
     title: 'Acesso e portabilidade',
-    body: 'Todas as medidas e resultados aparecem nas telas e no relatório, que pode ser exportado (HTML, JSON ou impressão em PDF).',
+    body: 'Todas as medidas e resultados aparecem nas telas e no relatório, que pode ser baixado em PDF (com ou sem fotos, você escolhe a cada vez), impresso ou exportado em HTML e JSON. O JSON nunca inclui fotos. Os arquivos são gerados no seu aparelho.',
   },
   {
     id: 'limites',

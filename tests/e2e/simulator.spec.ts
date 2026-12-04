@@ -149,6 +149,7 @@ test.describe('relatório', () => {
     await uploadPhoto(page, FX('business-person.png'));
     await page.goto('/#/relatorio');
     await expect(page.getByTestId('report')).toContainText('Principais medidas');
+    await page.getByTestId('report-more').locator('summary').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-html').click()]);
     const html = readFileSync((await dl.path())!, 'utf8');
     expect(html).toContain('Relatório individual');

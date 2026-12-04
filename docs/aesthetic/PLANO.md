@@ -53,3 +53,13 @@ envelhecimento, 3D, persistência cifrada, guarda de saída e CSP, exportações
 | E8 | Privacidade/LGPD | Texto | P-M |
 | E9 | Navegação e responsividade | Visual | M |
 | E10 | Validação final, aparelhos e deploy | Teste | M |
+
+## Dependência adicionada (E7)
+
+| Pacote | Versão (fixa) | Licença | Por quê | Custo |
+|---|---|---|---|---|
+| `pdfmake` | 0.3.14 | MIT | PDF com tipografia própria, tabelas com cabeçalho repetido, paginação ("Página x de y"), fotos e quebras controladas — o que `window.print()` não garante entre navegadores/iPhone | módulo à parte, carregado só ao gerar o PDF (~289 KB gzip); nada na abertura do app |
+
+Fontes do PDF: Inter Light/Regular/SemiBold (SIL OFL 1.1), subconjunto Latin gerado a partir de `fonts-inter` 4.0
+(~88 KB cada), em `public/fonts/pdf/` com a licença ao lado. São buscadas na própria origem do app; a política de
+URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`connect-src 'self'`).

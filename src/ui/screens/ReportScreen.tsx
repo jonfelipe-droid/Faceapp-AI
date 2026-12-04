@@ -6,6 +6,7 @@ import { PROVENANCE_LABEL, type ViewId } from '../../core/types';
 import { useApp } from '../../app/store';
 import { fmtValue } from './ProportionsScreen';
 import { NeedFrontal } from './NeedFrontal';
+import { PdfDialog, type PdfMode } from '../components/PdfDialog';
 
 function download(name: string, content: string, type: string) {
   const blob = new Blob([content], { type });
@@ -24,6 +25,7 @@ export function ReportScreen() {
   const harmony = useApp((s) => s.harmony);
   const skin = useApp((s) => s.skin);
   const [photos, setPhotos] = useState(false);
+  const [pdf, setPdf] = useState<PdfMode | null>(null);
   const input = useMemo<ReportInput | null>(() => {
     if (!captures.frontal) return null;
     return {
@@ -56,17 +58,26 @@ export function ReportScreen() {
         <div>
           <div className="eyebrow">Relatório</div>
           <h1 className="display">Seu relatório individual</h1>
-          <p className="lede">Resumo da análise, das possibilidades e das limitações. Você decide se e com quem compartilhar — nada é enviado automaticamente.</p>
+          <p className="lede">Resumo da análise, das possibilidades e das limitações, em PDF. Você decide se inclui fotos e com quem compartilhar — nada é enviado automaticamente.</p>
         </div>
-        <div className="row no-print">
-          <button className="btn" onClick={() => window.print()} data-testid="print">Imprimir / PDF</button>
-          <button className="btn primary" onClick={exportHtml} data-testid="export-html">Exportar HTML</button>
-          <button className="btn" onClick={() => download(`aesthetic-dados-${stamp}.json`, JSON.stringify(reportData(input), null, 2), 'application/json')} data-testid="export-json">Exportar JSON</button>
+        <div className="row no-print report-main-actions">
+          <button className="btn primary" onClick={() => setPdf('download')} data-testid="export-pdf">Baixar PDF</button>
+          <button className="btn" onClick={() => setPdf('share')} data-testid="share-report">Compartilhar</button>
         </div>
       </div>
-      <label className="toggle small no-print" style={{ marginBottom: 12 }}>
-        <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} data-testid="report-photos" /> Incluir fotos no arquivo exportado (dados sensíveis — compartilhe com cuidado)
-      </label>
+      <details className="card report-more no-print" data-testid="report-more">
+        <summary className="small"><strong>Outros formatos</strong> <span className="muted">— impressão, página HTML e dados estruturados (JSON)</span></summary>
+        <div className="row" style={{ marginTop: 10 }}>
+          <button className="btn" onClick={() => window.print()} data-testid="print">Imprimir</button>
+          <button className="btn" onClick={exportHtml} data-testid="export-html">Exportar HTML</button>
+          <button className="btn" onClick={() => download(`aesthetic-dados-${stamp}.json`, JSON.stringify(reportData(input), null, 2), 'application/json')} data-testid="export-json">Exportar JSON</button>
+        </div>
+        <label className="toggle small" style={{ marginTop: 10 }}>
+          <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} data-testid="report-photos" /> Incluir fotos no HTML exportado (dados sensíveis — compartilhe com cuidado)
+        </label>
+        <p className="tiny muted" style={{ margin: '8px 0 0' }}>O JSON nunca inclui fotos. O PDF pergunta a cada envio.</p>
+      </details>
+      {pdf && <PdfDialog mode={pdf} input={input} onClose={() => setPdf(null)} />}
       <div className="stack" data-testid="report">
         <div className="card notice">{REPORT_DISCLAIMERS.map((d) => <p key={d} style={{ margin: '2px 0' }}>{d}</p>)}</div>
         <div className="card">
