@@ -26,16 +26,16 @@ export function DependencyMap({ highlight }: { highlight?: RegionId | null }) {
         <span className="tiny muted">toque em uma região</span>
       </div>
       <svg viewBox="0 0 400 440" className="depmap" role="img" aria-label="Mapa de relações entre regiões faciais">
-        <ellipse cx="200" cy="210" rx="150" ry="200" fill="none" stroke="rgba(233,230,225,0.08)" />
+        <ellipse cx="200" cy="210" rx="150" ry="200" fill="none" style={{ stroke: 'var(--line)' }} />
         {edges.map((e, k) => {
           const [x1, y1] = NODE_POS[e.from]!, [x2, y2] = NODE_POS[e.to]!;
           const on = active && (e.from === active || e.to === active);
-          return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke={on ? '#c9a96e' : 'rgba(233,230,225,0.12)'} strokeWidth={on ? 2 : 1} strokeDasharray={e.basis === 'percepção' ? '4 4' : undefined} />;
+          return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} style={{ stroke: on ? 'var(--accent)' : 'var(--line-2)' }} strokeWidth={on ? 2 : 1} strokeDasharray={e.basis === 'percepção' ? '4 4' : undefined} />;
         })}
         {nodes.map(([r, [x, y]]) => (
           <g key={r} onClick={() => setSel(sel === r ? null : r)} style={{ cursor: 'pointer' }}>
-            <circle cx={x} cy={y} r={active === r ? 9 : 6} fill={active === r ? '#c9a96e' : '#2a2c32'} stroke="#c9a96e" strokeOpacity={0.6} />
-            <text x={x} y={y - 12} textAnchor="middle" fontSize="11" fill="#b4afa7">{REGION_LABEL[r].split(' (')[0]}</text>
+            <circle cx={x} cy={y} r={active === r ? 9 : 6} style={{ fill: active === r ? 'var(--accent)' : 'var(--panel-2)', stroke: 'var(--accent)' }} strokeOpacity={0.6} />
+            <text x={x} y={y - 12} textAnchor="middle" fontSize="11" style={{ fill: 'var(--text-2)' }}>{REGION_LABEL[r].split(' (')[0]}</text>
           </g>
         ))}
       </svg>

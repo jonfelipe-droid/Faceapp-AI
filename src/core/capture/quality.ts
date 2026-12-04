@@ -155,7 +155,7 @@ export function assessQuality({ detection, pose, image, targetView }: QualityInp
           id: 'faceCount',
           label: 'Um único rosto',
           status: 'fail',
-          detail: `${detection.faceCount} rostos detectados. Por privacidade, o FACEFORM analisa apenas fotos com uma única pessoa.`,
+          detail: `${detection.faceCount} rostos detectados. Por privacidade, o Aesthetic analisa apenas fotos com uma única pessoa.`,
         },
   );
 

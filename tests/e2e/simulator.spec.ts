@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { acceptConsent, diffFraction, frames, FX, guard, stagePixels, state, uploadPhoto } from './helpers';
+import { acceptConsent, diffFraction, frames, FX, guard, stagePixels, state, uploadPhoto, passOnboarding } from './helpers';
 
 async function setSlider(page: Page, id: string, v: number) {
   const s = page.getByTestId(id);
@@ -190,7 +190,7 @@ test.describe('privacidade', () => {
     await page.goto('/#/privacidade');
     await page.getByTestId('delete-all').click();
     await page.getByTestId('delete-all-confirm').click();
-    await expect(page.getByTestId('consent')).toBeVisible();
+    await expect(page.getByTestId('entry')).toBeVisible();
     const dbs = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
     expect(dbs).not.toContain('faceform-secure');
     expect(await state<number>(page, `(s) => Object.keys(s.captures).length`)).toBe(0);
@@ -212,9 +212,7 @@ test.describe('fallback sem WebGL2', () => {
   test('Canvas 2D: deformação geométrica funciona e a limitação é informada', async ({ page }) => {
     const g = guard(page);
     await page.goto('/?renderer=2d');
-    await page.getByTestId('consent-processing').check();
-    await page.getByTestId('consent-adult').check();
-    await page.getByTestId('consent-accept').click();
+    await passOnboarding(page);
     await uploadPhoto(page, FX('business-person.png'));
     await page.goto('/?renderer=2d#/simulador');
     await expect(page.getByTestId('render-info')).toContainText('Canvas 2D (sem efeitos de pele)');

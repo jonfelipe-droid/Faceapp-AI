@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { acceptConsent, diffFraction, frames, FX, GEN, guard, stagePixels, state, uploadPhoto } from './helpers';
+import { acceptConsent, diffFraction, frames, FX, GEN, guard, stagePixels, state, uploadPhoto, passOnboarding } from './helpers';
 
 /** Imagem sem rosto gerada no próprio navegador (gradiente). */
 async function noFacePng(page: Page): Promise<Buffer> {
@@ -107,9 +107,7 @@ test.describe('auditoria: todos os controles', () => {
   test('harmonização com caso de controle: card completo e pré-visualização no simulador', async ({ page }) => {
     const g = guard(page);
     await page.goto('/?testhooks=1');
-    await page.getByTestId('consent-processing').check();
-    await page.getByTestId('consent-adult').check();
-    await page.getByTestId('consent-accept').click();
+    await passOnboarding(page);
     await uploadPhoto(page, FX('business-person.png'));
     await page.waitForFunction(() => !!(window as any).__faceform.debug);
     await page.evaluate(() => (window as any).__faceform.debug.modifyFrontal({ chin: { projection: -1, length: -0.9 } }));

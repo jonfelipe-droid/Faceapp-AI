@@ -5,6 +5,10 @@ test.describe('fluxo principal', () => {
   test('consentimento é obrigatório antes de qualquer processamento', async ({ page }) => {
     const g = guard(page);
     await page.goto('/');
+    await expect(page.getByTestId('entry')).toBeVisible();
+    await page.getByTestId('entry-start').click();
+    await page.getByTestId('voice-neutro').click();
+    await page.getByTestId('voice-continue').click();
     await expect(page.getByTestId('consent')).toBeVisible();
     await expect(page.getByTestId('consent-accept')).toBeDisabled();
     await page.getByTestId('consent-processing').check();

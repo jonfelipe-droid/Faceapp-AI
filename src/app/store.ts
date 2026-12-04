@@ -8,6 +8,7 @@ import type { AgingFactors } from '../core/aging/model';
 import type { ViewId } from '../core/types';
 import { imageDataOf } from './imageIO';
 import { reanalyze, type CaptureEntry } from './pipeline';
+import { readVoice, writeVoice, type Voice } from './voice';
 
 export type LayerId =
   | 'axis' | 'thirds' | 'horizontals' | 'points' | 'distances' | 'symmetry' | 'mesh' | 'jaw' | 'nose' | 'malar' | 'regions' | 'hairline' | 'skinMap';
@@ -57,13 +58,22 @@ export interface Scenario {
 }
 
 export interface Consent {
+  /** consentimento para processar as imagens faciais (obrigatório para capturar) */
   processing: boolean;
+  /** armazenamento cifrado opcional neste aparelho */
   persistence: boolean;
   acceptedAt: number | null;
+  /** declaração de maioridade (registros antigos, anteriores a este campo, já a exigiam) */
+  ageConfirmed?: boolean;
+  /** versão do texto de consentimento aceito */
+  version?: number;
 }
 
 interface State {
   consent: Consent;
+  /** preferência de comunicação (linguagem e ilustrações apenas; nunca usada em cálculos) */
+  voice: Voice | null;
+  setVoice(v: Voice): void;
   captures: Partial<Record<ViewId, CaptureEntry>>;
   activeView: ViewId;
   harmony: HarmonyReport | null;
@@ -104,6 +114,11 @@ let lastCommitted: SimParams = {};
 
 export const useApp = create<State>((set, get) => ({
   consent: { processing: false, persistence: false, acceptedAt: null },
+  voice: readVoice(),
+  setVoice: (v) => {
+    writeVoice(v);
+    set({ voice: v });
+  },
   captures: {},
   activeView: 'frontal',
   harmony: null,

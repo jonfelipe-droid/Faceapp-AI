@@ -146,7 +146,7 @@ export function CaptureScreen() {
           const c = captures[v];
           const q = c?.analysis.quality;
           return (
-            <div key={v} role="listitem" className={`vslot ${c ? 'filled' : ''}`} data-testid={`slot-${v}`} style={selected === v ? { borderColor: 'rgba(201,169,110,0.55)' } : undefined}>
+            <div key={v} role="listitem" className={`vslot ${c ? 'filled' : ''}`} data-testid={`slot-${v}`} style={selected === v ? { borderColor: 'rgba(var(--accent-rgb), 0.6)' } : undefined}>
               <button className="thumb" style={{ border: 0, padding: 0, cursor: 'pointer' }} onClick={() => setSelected(v)} aria-label={`Selecionar ${VIEW_LABEL[v]}`}>
                 {c ? <img src={thumbs[c.id]} alt={`Captura ${VIEW_LABEL[v]}`} /> : <span>Sem captura</span>}
               </button>

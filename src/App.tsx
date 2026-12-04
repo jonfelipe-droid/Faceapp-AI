@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { go, useRoute, type Route } from './app/router';
 import { useApp } from './app/store';
 import { persistenceEnabled, restoreSession, saveCapture, saveScenarios, deleteCapture } from './app/persistence';
-import { ConsentGate, readConsent } from './ui/screens/ConsentGate';
+import { readConsent } from './ui/screens/ConsentGate';
+import { Onboarding, VoiceStep } from './ui/screens/Onboarding';
 import { CaptureScreen } from './ui/screens/CaptureScreen';
 import { AnalysisScreen } from './ui/screens/AnalysisScreen';
 import { ProportionsScreen } from './ui/screens/ProportionsScreen';
@@ -14,6 +15,7 @@ import { PrivacyScreen } from './ui/screens/PrivacyScreen';
 import { HowItWorksScreen } from './ui/screens/HowItWorksScreen';
 import { IconBalance, IconFace, IconHourglass, IconInfo, IconReport, IconRuler, IconScan, IconShield, IconSliders } from './ui/components/Icons';
 import type { ViewId } from './core/types';
+import { BrandMark } from './ui/components/BrandMark';
 
 const NAV: { route: Route; label: string; short: string; icon: ReactNode }[] = [
   { route: 'meu-rosto', label: 'Meu rosto', short: 'Rosto', icon: <IconFace /> },
@@ -27,13 +29,43 @@ const NAV: { route: Route; label: string; short: string; icon: ReactNode }[] = [
 
 function Brand() {
   return (
-    <a className="brand" href="#/meu-rosto" aria-label="FACEFORM AI — início">
+    <a className="brand" href="#/meu-rosto" aria-label="Aesthetic — início">
       <span className="brand-mark">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#c9a96e" strokeWidth="1.4"><path d="M12 3c-4.4 0-7 3.6-7 8.4C5 16.8 8.2 21 12 21s7-4.2 7-9.6C19 6.6 16.4 3 12 3z" /><path d="M12 4v16M6 9h12M6 14h12" strokeDasharray="1.5 2" /></svg>
+        <BrandMark size={20} />
       </span>
-      <span className="brand-name">FACEFORM <b>AI</b></span>
+      <span className="brand-name">Aesthetic</span>
     </a>
   );
+}
+
+/** Zona de cor de cada tela: clara (acolhimento) ou técnica (análise, medidas, visualização). */
+const ZONE: Record<Route, 'light' | 'tech'> = {
+  'meu-rosto': 'light',
+  analise: 'tech',
+  proporcoes: 'tech',
+  harmonizacao: 'light',
+  simulador: 'tech',
+  'future-face': 'tech',
+  relatorio: 'light',
+  privacidade: 'light',
+  'como-funciona': 'light',
+  inicio: 'light',
+  perfil: 'light',
+  consentimento: 'light',
+};
+
+/** Depois do consentimento, a entrada não se repete: início e consentimento levam a "Meu rosto". */
+function ToHome() {
+  useEffect(() => go('meu-rosto'), []);
+  return null;
+}
+const THEME_COLOR = { light: '#f6efe9', tech: '#0e1828' } as const;
+
+function useZone(zone: 'light' | 'tech') {
+  useEffect(() => {
+    document.documentElement.dataset.zone = zone;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[zone]);
+  }, [zone]);
 }
 
 function Nav({ route, className }: { route: Route; className: string }) {
@@ -114,7 +146,8 @@ export function App() {
     if (c) useApp.getState().setConsent(c);
   }, []);
   usePersistence();
-  if (!consent.processing) return <ConsentGate />;
+  useZone(consent.processing ? ZONE[route] : 'light');
+  if (!consent.processing) return <Onboarding route={route} />;
   const screens: Record<Route, ReactNode> = {
     'meu-rosto': <CaptureScreen />,
     analise: <AnalysisScreen />,
@@ -125,6 +158,9 @@ export function App() {
     relatorio: <ReportScreen />,
     privacidade: <PrivacyScreen />,
     'como-funciona': <HowItWorksScreen />,
+    inicio: <ToHome />,
+    consentimento: <ToHome />,
+    perfil: <VoiceStep settings />,
   };
   return (
     <div className="shell">

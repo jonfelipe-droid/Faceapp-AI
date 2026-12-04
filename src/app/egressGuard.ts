@@ -49,7 +49,7 @@ export function installEgressGuard() {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (!isAllowed(url)) {
       record(url, 'fetch');
-      return Promise.reject(new TypeError('Envio externo bloqueado pelo FACEFORM (processamento 100% local).'));
+      return Promise.reject(new TypeError('Envio externo bloqueado pelo Aesthetic (processamento 100% local).'));
     }
     return origFetch(input, init);
   };

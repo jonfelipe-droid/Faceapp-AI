@@ -1,5 +1,5 @@
 /**
- * Tela inicial: apresentação visual "Como funciona" (6 passos) antes do consentimento e na rota #/como-funciona.
+ * Apresentação "Como funciona" (6 passos): opcional, acessível pela entrada (antes do consentimento) e pelo menu.
  * Verifica conteúdo, navegação (mouse e teclado), pausa/retomada, respeito a "menos movimento", ausência de
  * rolagem horizontal no celular, a passagem para o consentimento e que nada sai da origem.
  */
@@ -16,12 +16,11 @@ const TITLES = [
 ];
 
 test.describe('apresentação inicial', () => {
-  test('aparece na primeira tela, percorre os 6 passos e leva ao consentimento (sem rede nem erros)', async ({ page }) => {
+  test('acessível pela entrada, percorre os 6 passos e leva à personalização (sem rede nem erros)', async ({ page }) => {
     const g = guard(page);
     await page.goto('/');
-    await expect(page.getByTestId('intro')).toBeVisible();
+    await page.getByTestId('entry-how').click();
     await expect(page.getByTestId('how-it-works')).toBeVisible();
-    // 1º passo visível sem rolar: o título do app e a apresentação ocupam a primeira tela
     await expect(page.getByTestId('hiw-title')).toHaveText(TITLES[0]);
     await expect(page.getByTestId('hiw-kicker')).toContainText('Passo 1');
 
@@ -40,8 +39,10 @@ test.describe('apresentação inicial', () => {
     await page.getByTestId('hiw-dot-2').click();
     await expect(page.getByTestId('hiw-title')).toHaveText(TITLES[2]);
 
-    // "Começar" leva ao consentimento (que continua com os mesmos controles) e o fluxo segue normal
+    // "Começar" leva à personalização e depois ao consentimento; o fluxo segue normal
     await page.getByTestId('intro-start').click();
+    await page.getByTestId('voice-neutro').click();
+    await page.getByTestId('voice-continue').click();
     await expect(page.getByTestId('consent')).toBeInViewport();
     await page.getByTestId('consent-processing').check();
     await page.getByTestId('consent-adult').check();
@@ -51,7 +52,7 @@ test.describe('apresentação inicial', () => {
   });
 
   test('teclado: setas trocam o passo; Pausar/Reproduzir controla o avanço automático', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/como-funciona');
     await page.getByTestId('hiw-next').focus();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByTestId('hiw-title')).toHaveText(TITLES[1]);
@@ -68,14 +69,14 @@ test.describe('apresentação inicial', () => {
   test('avança sozinho quando o movimento é permitido e NÃO avança com "reduzir movimento"', async ({ browser }) => {
     const motion = await browser.newContext({ reducedMotion: 'no-preference' });
     const p1 = await motion.newPage();
-    await p1.goto('/');
+    await p1.goto('/#/como-funciona');
     await expect(p1.getByTestId('hiw-title')).toHaveText(TITLES[0]);
     await expect(p1.getByTestId('hiw-title')).toHaveText(TITLES[1], { timeout: 12_000 }); // ≈ 7 s por passo
     await motion.close();
 
     const calm = await browser.newContext({ reducedMotion: 'reduce' });
     const p2 = await calm.newPage();
-    await p2.goto('/');
+    await p2.goto('/#/como-funciona');
     await expect(p2.getByTestId('hiw-play')).toHaveText('Reproduzir'); // começa parado
     await p2.waitForTimeout(8_500);
     await expect(p2.getByTestId('hiw-title')).toHaveText(TITLES[0]);
@@ -85,7 +86,7 @@ test.describe('apresentação inicial', () => {
   test('celular: sem rolagem horizontal, ilustração cabe na largura e os 6 passos funcionam', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
-    await page.goto('/');
+    await page.goto('/#/como-funciona');
     for (let i = 0; i < TITLES.length; i++) {
       await page.getByTestId(`hiw-dot-${i}`).click();
       await expect(page.getByTestId('hiw-title')).toHaveText(TITLES[i]);
@@ -115,10 +116,10 @@ test.describe('apresentação inicial', () => {
     await page.getByTestId('intro-start').click();
     await expect(page).toHaveURL(/#\/meu-rosto$/);
     await expect(page.getByTestId('upload-photos')).toBeVisible();
-    // a apresentação inicial NÃO reaparece para quem já consentiu
+    // a entrada NÃO reaparece para quem já consentiu
     await page.reload();
     await expect(page.getByTestId('upload-photos')).toBeVisible();
-    await expect(page.getByTestId('intro')).toHaveCount(0);
+    await expect(page.getByTestId('entry')).toHaveCount(0);
     g.assertClean();
   });
 
@@ -126,6 +127,9 @@ test.describe('apresentação inicial', () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto('/');
+    await page.getByTestId('entry-start').click();
+    await page.getByTestId('voice-neutro').click();
+    await page.getByTestId('voice-continue').click();
     await page.getByTestId('consent-processing').check();
     await page.getByTestId('consent-adult').check();
     await page.getByTestId('consent-accept').click();

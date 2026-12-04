@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'meu-rosto' | 'analise' | 'proporcoes' | 'harmonizacao' | 'simulador' | 'future-face' | 'relatorio' | 'privacidade' | 'como-funciona';
-export const ROUTES: Route[] = ['meu-rosto', 'analise', 'proporcoes', 'harmonizacao', 'simulador', 'future-face', 'relatorio', 'privacidade', 'como-funciona'];
+export type Route =
+  | 'meu-rosto' | 'analise' | 'proporcoes' | 'harmonizacao' | 'simulador' | 'future-face' | 'relatorio' | 'privacidade' | 'como-funciona'
+  // entrada (antes da primeira captura)
+  | 'inicio' | 'perfil' | 'consentimento';
+export const ROUTES: Route[] = ['meu-rosto', 'analise', 'proporcoes', 'harmonizacao', 'simulador', 'future-face', 'relatorio', 'privacidade', 'como-funciona', 'inicio', 'perfil', 'consentimento'];
 
 function parse(): Route {
   const h = window.location.hash.replace(/^#\/?/, '').split('?')[0];

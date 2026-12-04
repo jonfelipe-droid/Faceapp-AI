@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type CDPSession, type Locator, type Page } from '@playwright/test';
-import { FX, guard } from './helpers';
+import { FX, guard, passOnboarding } from './helpers';
 
 /**
  * Regressão: os controles do simulador não podem sair do lugar, nem a página rolar, enquanto o dedo
@@ -17,9 +17,7 @@ async function openSimulator(ctx: BrowserContext, anchoring: boolean) {
   const page = await ctx.newPage();
   const g = guard(page);
   await page.goto('/');
-  await page.getByTestId('consent-processing').check();
-  await page.getByTestId('consent-adult').check();
-  await page.getByTestId('consent-accept').click();
+  await passOnboarding(page);
   await page.getByTestId('file-input').setInputFiles(FX('business-person.png'));
   await page.waitForFunction(() => !!(window as any).__faceform?.get().captures.frontal, null, { timeout: 90_000 });
   await expect(page.getByTestId('busy')).toHaveCount(0);

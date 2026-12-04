@@ -223,7 +223,7 @@ export function landmarkShift(a: LandmarkArray, b: LandmarkArray): { maxPx: numb
 export function diagnosticsToJson(d: DeformationDiagnostics, extra: Record<string, unknown> = {}): string {
   return JSON.stringify(
     {
-      generator: 'FACEFORM AI — diagnóstico do motor de deformação',
+      generator: 'Aesthetic — diagnóstico do motor de deformação',
       note: 'Sem fotografias e sem coordenadas absolutas do rosto: apenas índices de landmarks e vetores de deslocamento.',
       ...extra,
       ...d,

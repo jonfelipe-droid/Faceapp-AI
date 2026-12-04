@@ -65,7 +65,7 @@ export function DiagPanel({ layers, onLayer, def, geom, params, view, renderMs, 
   const exportJson = () => {
     if (!diag) return;
     const json = diagnosticsToJson(diag, { view, params, renderMs, pixelDiff: diff, webglVsCpu: parity ? { changedFraction: parity.diff.changedFraction, maxDelta: parity.diff.maxDelta } : null });
-    download('faceform-diagnostico.json', json, 'application/json');
+    download('aesthetic-diagnostico.json', json, 'application/json');
   };
 
   return (

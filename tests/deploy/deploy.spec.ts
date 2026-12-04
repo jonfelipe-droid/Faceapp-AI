@@ -27,6 +27,9 @@ test('app publicado: HTTPS, análise local, simulador, câmera e diagnóstico', 
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').count()).toBe(1);
 
   // consentimento → foto → análise (MediaPipe + WASM + modelo servidos pela própria origem)
+  await page.getByTestId('entry-start').click();
+  await page.getByTestId('voice-neutro').click();
+  await page.getByTestId('voice-continue').click();
   await page.getByTestId('consent-processing').check();
   await page.getByTestId('consent-adult').check();
   await page.getByTestId('consent-accept').click();

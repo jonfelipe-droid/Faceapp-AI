@@ -68,7 +68,7 @@ export async function processCanvas(
     };
   }
   if (detection.faceCount > 1) {
-    return { ok: false, kind: 'multipleFaces', reason: 'Mais de uma pessoa na imagem. Por privacidade, o FACEFORM só analisa fotos com uma única pessoa — nenhum dado do rosto foi mantido.' };
+    return { ok: false, kind: 'multipleFaces', reason: 'Mais de uma pessoa na imagem. Por privacidade, o Aesthetic só analisa fotos com uma única pessoa — nenhum dado do rosto foi mantido.' };
   }
   const image = imageDataOf(canvas);
   const analysis = analyzeView({ detection, image, targetView: opts.targetView, manualPoints: opts.manualPoints });

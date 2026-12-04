@@ -26,13 +26,21 @@ export function guard(page: Page) {
   };
 }
 
-export async function acceptConsent(page: Page, persist = false) {
-  await page.goto('/');
+/** Percorre a entrada real a partir da apresentação: Começar → comunicação (neutra) → consentimento. */
+export async function passOnboarding(page: Page, persist = false) {
+  await page.getByTestId('entry-start').click();
+  await page.getByTestId('voice-neutro').click();
+  await page.getByTestId('voice-continue').click();
   await page.getByTestId('consent-processing').check();
   await page.getByTestId('consent-adult').check();
   if (persist) await page.getByTestId('consent-persistence').check();
   await page.getByTestId('consent-accept').click();
   await expect(page.getByTestId('upload-photos')).toBeVisible();
+}
+
+export async function acceptConsent(page: Page, persist = false) {
+  await page.goto('/');
+  await passOnboarding(page, persist);
 }
 
 export async function uploadPhoto(page: Page, file: string, view = 'frontal') {

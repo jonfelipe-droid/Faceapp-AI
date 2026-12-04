@@ -23,7 +23,7 @@ export const REPORT_DISCLAIMERS = [
   'Este relatório é educativo e informativo. Não é diagnóstico, prescrição nem indicação de procedimento.',
   'Medidas por foto têm incerteza; valores “estimados” dependem de inferência do modelo ou de indicadores de imagem.',
   'Qualquer procedimento exige avaliação presencial por profissional habilitado, que considerará saúde, anatomia, histórico e expectativas.',
-  'O FACEFORM não avalia lesões de pele. Procure um(a) dermatologista diante de pintas ou manchas que mudam, sangram, coçam ou não cicatrizam.',
+  'O Aesthetic não avalia lesões de pele. Procure um(a) dermatologista diante de pintas ou manchas que mudam, sangram, coçam ou não cicatrizam.',
   'Não há índice de beleza: faixas de referência variam entre populações e características fora delas não são defeitos.',
 ];
 
@@ -46,7 +46,7 @@ function measuresTable(ms: Measurement[]): string {
 export function reportHtml(r: ReportInput): string {
   const fr = r.views.frontal;
   const sections: string[] = [];
-  sections.push(`<header><p class="eyebrow">FACEFORM AI · Relatório individual</p><h1>Análise facial e possibilidades de harmonização</h1><p>Gerado em ${esc(r.generatedAt.toLocaleString('pt-BR'))}. Processado localmente no dispositivo do usuário.</p></header>`);
+  sections.push(`<header><p class="eyebrow">Aesthetic · Relatório individual</p><h1>Análise facial e possibilidades de harmonização</h1><p>Gerado em ${esc(r.generatedAt.toLocaleString('pt-BR'))}. Processado localmente no dispositivo do usuário.</p></header>`);
   sections.push(`<section class="notice">${REPORT_DISCLAIMERS.map((d) => `<p>${esc(d)}</p>`).join('')}</section>`);
   // capturas
   const caps = (Object.entries(r.views) as [ViewId, ViewAnalysis][])
@@ -92,7 +92,7 @@ export function reportHtml(r: ReportInput): string {
   }
   sections.push(`<section><h2>Método e limitações</h2><p>Pontos faciais detectados localmente (MediaPipe Face Landmarker, 478 pontos) com múltiplas passagens para estimar incerteza. Medidas “observadas” vêm de coordenadas 2D numa vista adequada; “estimadas” usam profundidade inferida, escala pela íris (≈11,7 mm) ou indicadores de imagem; “manuais” foram marcadas pelo usuário; “indisponíveis” não puderam ser medidas com confiabilidade. A malha não cobre linha do cabelo, orelhas e pescoço. Simulações são ilustrativas.</p></section>`);
   const css = `body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:32px auto;padding:0 16px;color:#1b1b1b;line-height:1.5}h1{font-family:Georgia,serif;font-weight:500;font-size:30px}h2{font-family:Georgia,serif;font-weight:500;border-bottom:1px solid #ddd;padding-bottom:4px;margin-top:32px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid #eee;padding:6px;vertical-align:top}.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:#7a5c22}.notice{background:#faf6ee;border:1px solid #e8dcc3;padding:10px 14px;border-radius:10px;font-size:13px}.opp{border:1px solid #e6e6e6;border-radius:10px;padding:8px 14px;margin:10px 0}dt{font-weight:600;font-size:12px;text-transform:uppercase;color:#555;margin-top:8px}dd{margin:0}.photos{display:flex;gap:10px;flex-wrap:wrap}.photos img{width:160px;border-radius:8px}small{color:#666}`;
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Relatório FACEFORM AI</title><style>${css}</style></head><body>${sections.join('\n')}</body></html>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Relatório Aesthetic</title><style>${css}</style></head><body>${sections.join('\n')}</body></html>`;
 }
 
 /** Dados estruturados (sem imagens) para exportação JSON. */
@@ -105,7 +105,7 @@ export function reportData(r: ReportInput) {
     symmetry: a.symmetry ? { overall: a.symmetry.overall, regions: a.symmetry.regions, vertical: a.symmetry.vertical, deviation: a.symmetry.deviation, notes: a.symmetry.notes } : null,
   });
   return {
-    generator: 'FACEFORM AI',
+    generator: 'Aesthetic',
     generatedAt: r.generatedAt.toISOString(),
     disclaimers: REPORT_DISCLAIMERS,
     views: Object.fromEntries((Object.entries(r.views) as [ViewId, ViewAnalysis][]).map(([v, a]) => [v, strip(a)])),

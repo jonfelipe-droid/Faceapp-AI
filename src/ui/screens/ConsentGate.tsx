@@ -1,9 +1,17 @@
-import { useRef, useState } from 'react';
+/**
+ * Consentimento (LGPD), pedido logo ANTES da primeira captura. Quatro partes separadas:
+ *  1. idade (obrigatória) · 2. processamento das imagens (obrigatório) · 3. armazenamento cifrado neste
+ *  aparelho (opcional) · 4. compartilhamento — nunca automático: autorizado a cada envio.
+ * Antes do aceite nenhuma câmera é aberta e nenhuma foto é lida (as telas de captura nem existem).
+ */
+import { useState } from 'react';
+import { go } from '../../app/router';
 import { useApp, type Consent } from '../../app/store';
 import { setPersistenceFlag } from '../../app/persistence';
-import { HowItWorks } from '../components/HowItWorks';
+import { voiceText } from '../../app/voice';
 
 const KEY = 'faceform.consent.v1';
+export const CONSENT_VERSION = 2;
 
 /** Lê apenas o REGISTRO do consentimento (sem dados pessoais). */
 export function readConsent(): Consent | null {
@@ -25,20 +33,13 @@ export function revokeConsent() {
   }
 }
 
-export function ConsentGate() {
+export function ConsentStep() {
+  const voice = useApp((s) => s.voice);
   const [processing, setProcessing] = useState(false);
   const [persistence, setPersistence] = useState(false);
   const [adult, setAdult] = useState(false);
-  const consentRef = useRef<HTMLDivElement>(null);
-  const toConsent = () => {
-    const el = consentRef.current;
-    if (!el) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    el.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus({ preventScroll: true });
-  };
   const accept = () => {
-    const c: Consent = { processing: true, persistence, acceptedAt: Date.now() };
+    const c: Consent = { processing: true, persistence, acceptedAt: Date.now(), ageConfirmed: true, version: CONSENT_VERSION };
     try {
       localStorage.setItem(KEY, JSON.stringify(c));
     } catch {
@@ -46,49 +47,57 @@ export function ConsentGate() {
     }
     setPersistenceFlag(persistence);
     useApp.getState().setConsent(c);
+    go('meu-rosto');
   };
   return (
-    <div className="main" style={{ marginLeft: 0 }}>
-      <div className="page" style={{ maxWidth: 1080 }}>
-        <section className="intro-hero" data-testid="intro" aria-labelledby="intro-title">
-          <div className="eyebrow">FACEFORM AI</div>
-          <h1 className="display" id="intro-title">Inteligência facial que respeita a sua identidade</h1>
-          <p className="lede">
-            Analise a estrutura do seu rosto, entenda o que influencia a harmonia do conjunto e explore simulações visuais —
-            sem padrão universal de beleza e sem enviar suas fotos para lugar nenhum.
-          </p>
-          <HowItWorks onStart={toConsent} />
-        </section>
-        <div className="card stack consent-anchor" data-testid="consent" ref={consentRef} style={{ maxWidth: 760, margin: '0 auto' }}>
-          <h2 className="display" style={{ fontSize: 24 }}>Antes de começar</h2>
-          <ul className="small" style={{ margin: 0, paddingLeft: 18, color: 'var(--text-2)', display: 'grid', gap: 6 }}>
-            <li><strong>Fotos do rosto são dados pessoais sensíveis</strong> (dado biométrico, LGPD art. 5º, II e art. 11). Usamos suas imagens apenas para gerar a análise e as simulações que você pedir.</li>
-            <li><strong>Processamento local:</strong> o modelo de visão roda no seu navegador. Nenhuma foto, medida ou relatório é enviado a servidores — a política de segurança do app bloqueia envios externos.</li>
-            <li><strong>Sem reconhecimento de identidade:</strong> o app não identifica quem você é nem compara rostos. Fotos com mais de uma pessoa são recusadas.</li>
-            <li><strong>Sem treinamento de IA:</strong> suas imagens nunca são usadas para treinar modelos.</li>
-            <li><strong>Você controla tudo:</strong> pode excluir fotos individualmente ou apagar tudo a qualquer momento (Privacidade).</li>
-            <li><strong>Não é avaliação médica:</strong> resultados são estimativas e simulações ilustrativas. Procedimentos exigem avaliação presencial por profissional habilitado.</li>
-          </ul>
-          <hr className="divider" />
-          <label className="toggle">
-            <input type="checkbox" checked={processing} onChange={(e) => setProcessing(e.target.checked)} data-testid="consent-processing" />
-            <span className="small">Consinto com o processamento local das minhas imagens faciais para análise e simulação. <span className="muted">(obrigatório)</span></span>
-          </label>
+    <div className="onb-narrow stack" data-testid="consent">
+      <div>
+        <div className="eyebrow">Etapa 2 de 2 · Privacidade</div>
+        <h1 className="display">{voiceText(voice, { f: 'Antes de capturar, fique tranquila', m: 'Antes de capturar, fique tranquilo', n: 'Antes de capturar: sua privacidade primeiro' })}</h1>
+        <p className="lede">Fotos do rosto são dado biométrico — dado pessoal sensível (LGPD, art. 5º, II, e art. 11). Por isso pedimos cada autorização separadamente. Você pode rever ou revogar tudo em Privacidade.</p>
+      </div>
+
+      <div className="consent-list">
+        <section className="consent-item" data-required="true">
+          <div className="ci-head"><span className="ci-n">1</span><h3>Idade</h3><span className="chip tiny">obrigatório</span></div>
           <label className="toggle">
             <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} data-testid="consent-adult" />
-            <span className="small">Tenho 18 anos ou mais. <span className="muted">(obrigatório)</span></span>
+            <span className="small">Tenho 18 anos ou mais.</span>
           </label>
+        </section>
+
+        <section className="consent-item" data-required="true">
+          <div className="ci-head"><span className="ci-n">2</span><h3>Processamento das imagens</h3><span className="chip tiny">obrigatório</span></div>
+          <label className="toggle">
+            <input type="checkbox" checked={processing} onChange={(e) => setProcessing(e.target.checked)} data-testid="consent-processing" />
+            <span className="small">Autorizo o processamento das minhas imagens faciais <strong>neste aparelho</strong> para gerar a análise, as simulações e o relatório que eu pedir.</span>
+          </label>
+          <p className="tiny muted ci-note">O modelo de visão roda no navegador; não há servidor que receba suas fotos. Sem identificação de pessoas, sem comparação de rostos e sem treinamento de IA.</p>
+        </section>
+
+        <section className="consent-item">
+          <div className="ci-head"><span className="ci-n">3</span><h3>Armazenamento neste aparelho</h3><span className="chip tiny">opcional</span></div>
           <label className="toggle">
             <input type="checkbox" checked={persistence} onChange={(e) => setPersistence(e.target.checked)} data-testid="consent-persistence" />
-            <span className="small">Salvar minhas fotos e análises <strong>somente neste dispositivo</strong>, cifradas (AES-256). <span className="muted">(opcional — sem isso, tudo é apagado ao fechar a página)</span></span>
+            <span className="small">Guardar minhas fotos e análises <strong>cifradas (AES-256)</strong> somente neste aparelho.</span>
           </label>
-          <div className="row" style={{ marginTop: 6 }}>
-            <button className="btn primary" disabled={!processing || !adult} onClick={accept} data-testid="consent-accept">
-              Concordo e continuar
-            </button>
-            <span className="tiny muted">Você pode revogar este consentimento em Privacidade.</span>
-          </div>
-        </div>
+          <p className="tiny muted ci-note">Sem isso, tudo fica só na memória e é apagado ao fechar a página.</p>
+        </section>
+
+        <section className="consent-item" data-testid="consent-sharing">
+          <div className="ci-head"><span className="ci-n">4</span><h3>Compartilhamento</h3><span className="chip tiny info">autorizado a cada envio</span></div>
+          <p className="small" style={{ margin: 0 }}>Nada é compartilhado automaticamente. Quando você exportar ou compartilhar o relatório, confirmará na hora se as fotos vão junto e para qual aplicativo.</p>
+        </section>
+      </div>
+
+      <a href="#/privacidade" className="small" data-testid="consent-read-notice">Ler o aviso de privacidade completo</a>
+
+      <div className="row onb-actions">
+        <button className="btn ghost" onClick={() => go('perfil')}>Voltar</button>
+        <span className="spacer" />
+        <button className="btn primary" disabled={!processing || !adult} onClick={accept} data-testid="consent-accept">
+          Concordo e ir para a captura
+        </button>
       </div>
     </div>
   );

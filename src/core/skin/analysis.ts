@@ -328,7 +328,7 @@ export function analyzeSkin(
   const disclaimers = [
     'Indicadores visuais calculados a partir da foto — não são diagnóstico médico.',
     'Iluminação, câmera, maquiagem e filtros alteram fortemente estes indicadores; compare apenas fotos feitas nas mesmas condições.',
-    'O FACEFORM não avalia lesões. Procure um(a) dermatologista diante de pintas ou manchas que mudam de cor, tamanho ou forma, sangram, coçam ou não cicatrizam.',
+    'O Aesthetic não avalia lesões. Procure um(a) dermatologista diante de pintas ou manchas que mudam de cor, tamanho ou forma, sangram, coçam ou não cicatrizam.',
   ];
   const ipd0 = quality.ipdPx;
   const empty = (reason: string): SkinReport => ({
@@ -537,6 +537,6 @@ function buildSuggestions(f: SkinFinding[]): { title: string; detail: string }[]
     out.push({ title: 'Textura e poros', detail: 'Rotina de cuidados orientada; peelings, microagulhamento ou lasers fracionados podem ser discutidos considerando o fototipo e o risco de manchas.' });
   if (high('lines'))
     out.push({ title: 'Linhas e rugas', detail: 'Retinoides tópicos sob orientação, toxina botulínica para linhas dinâmicas e procedimentos de rejuvenescimento para linhas estáticas — conforme avaliação profissional.' });
-  out.push({ title: 'Lesões suspeitas', detail: 'Qualquer pinta ou mancha que mude, sangre, coce ou não cicatrize deve ser avaliada por dermatologista. O FACEFORM não avalia lesões.' });
+  out.push({ title: 'Lesões suspeitas', detail: 'Qualquer pinta ou mancha que mude, sangre, coce ou não cicatrize deve ser avaliada por dermatologista. O Aesthetic não avalia lesões.' });
   return out;
 }

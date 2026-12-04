@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { CALIBRATION } from '../../src/core/simulation/calibration';
 import { PROCEDURES } from '../../src/core/simulation/operators';
-import { diffFraction, frames, FX, guard, stagePixels, uploadPhoto } from './helpers';
+import { diffFraction, frames, FX, guard, stagePixels, uploadPhoto, passOnboarding } from './helpers';
 
 const GEO = PROCEDURES.filter((p) => p.kind === 'geometric' && p.category !== 'aging');
 const LEVELS = [0, 0.25, 0.5, 0.75, 1];
@@ -33,10 +33,7 @@ async function measure(page: Page) {
 /** consentimento + upload em uma URL com query (?diag=1 / ?renderer=…), sem recarregar depois */
 async function startAt(page: Page, query: string) {
   await page.goto(`/${query}`);
-  await page.getByTestId('consent-processing').check();
-  await page.getByTestId('consent-adult').check();
-  await page.getByTestId('consent-accept').click();
-  await expect(page.getByTestId('upload-photos')).toBeVisible();
+  await passOnboarding(page);
   await uploadPhoto(page, FX('business-person.png'));
   await page.evaluate(() => (location.hash = '#/simulador'));
 }

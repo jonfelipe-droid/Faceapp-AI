@@ -130,7 +130,7 @@ export function HowItWorks({ onStart, startLabel = 'Começar', startHint = 'São
       className="hiw"
       data-testid="how-it-works"
       aria-roledescription="carrossel"
-      aria-label="Como o FACEFORM AI funciona"
+      aria-label="Como o Aesthetic funciona"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
       onPointerLeave={() => setHold(false)}
       onFocusCapture={(e) => (e.target as HTMLElement).matches(':focus-visible') && setHold(true)}

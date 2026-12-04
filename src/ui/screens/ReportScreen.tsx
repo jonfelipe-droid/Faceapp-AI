@@ -47,7 +47,7 @@ export function ReportScreen() {
           return [v, t.toDataURL('image/jpeg', 0.85)];
         })) as Partial<Record<ViewId, string>>
       : undefined;
-    download(`faceform-relatorio-${stamp}.html`, reportHtml({ ...input, photos: ph }), 'text/html;charset=utf-8');
+    download(`aesthetic-relatorio-${stamp}.html`, reportHtml({ ...input, photos: ph }), 'text/html;charset=utf-8');
   };
   const key = fr.measurements.filter((m) => m.value !== null && !m.derived3d).slice(0, 12);
   return (
@@ -61,7 +61,7 @@ export function ReportScreen() {
         <div className="row no-print">
           <button className="btn" onClick={() => window.print()} data-testid="print">Imprimir / PDF</button>
           <button className="btn primary" onClick={exportHtml} data-testid="export-html">Exportar HTML</button>
-          <button className="btn" onClick={() => download(`faceform-dados-${stamp}.json`, JSON.stringify(reportData(input), null, 2), 'application/json')} data-testid="export-json">Exportar JSON</button>
+          <button className="btn" onClick={() => download(`aesthetic-dados-${stamp}.json`, JSON.stringify(reportData(input), null, 2), 'application/json')} data-testid="export-json">Exportar JSON</button>
         </div>
       </div>
       <label className="toggle small no-print" style={{ marginBottom: 12 }}>
