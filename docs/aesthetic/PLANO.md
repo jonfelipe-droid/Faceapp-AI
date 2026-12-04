@@ -85,4 +85,4 @@ URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`c
 - O vídeo do app atual não chegou; a revisão foi feita sobre o próprio app.
 - O script "Drawer" que a Netlify injeta no HTML é barrado pela CSP (1 aviso no console): desligar nas
   configurações do site na Netlify. Há um site duplicado (`-x2um`) que pode ser excluído.
-- Espaços para fotos editoriais licenciadas prontos (`EDITORIAL_PHOTOS` vazio); monetização só como espaço no fluxo.
+- Fotos da tela de personalização (feminino/masculino/neutro) em `src/assets/voice/`, fornecidas pelo cliente; confirmar a licença de uso. Espaços para fotos editoriais da entrada prontos (`EDITORIAL_PHOTOS` vazio); monetização só como espaço no fluxo.

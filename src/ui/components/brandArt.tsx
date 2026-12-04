@@ -1,12 +1,17 @@
 /**
- * Arte da marca Aesthetic (SVG puro, sem imagens nem rede).
+ * Arte da marca Aesthetic (SVG e imagens locais, sem rede).
  *  - EditorialVisual: composição da entrada. Quando houver fotografias editoriais LICENCIADAS, basta
  *    colocá-las em public/editorial/ e listá-las em EDITORIAL_PHOTOS — a composição vira o fundo delas.
- *  - VoiceAvatar: retratos abstratos de linha para a escolha de comunicação (não representam ninguém).
+ *  - VoiceAvatar: fotografias editoriais da escolha de comunicação (src/assets/voice/; ilustram a opção, não inferem nada).
  */
 import { useId } from 'react';
 import { FEATURE_SEGS, HEAD_PATH, JAW_PATH, PUPIL_L, PUPIL_R, landmarkDots, segPath } from './howItWorks/face';
 import type { Voice } from '../../app/voice';
+import neutroPhoto from '../../assets/voice/neutro.jpg';
+import masculinoPhoto from '../../assets/voice/masculino.jpg';
+import femininoPhoto from '../../assets/voice/feminino.jpg';
+
+const VOICE_PHOTO: Record<Voice, string> = { neutro: neutroPhoto, masculino: masculinoPhoto, feminino: femininoPhoto };
 
 /** Fotografias editoriais licenciadas (caminhos relativos a public/). Vazio = composição ilustrada. */
 export const EDITORIAL_PHOTOS: { src: string; alt: string }[] = [];
@@ -70,27 +75,6 @@ export function EditorialVisual() {
 
 /** Retrato abstrato de linha para a escolha de comunicação. */
 export function VoiceAvatar({ voice }: { voice: Voice }) {
-  const id = useId().replace(/:/g, '');
-  const stroke = `url(#va-${id})`;
-  return (
-    <svg viewBox="0 0 96 96" className="voice-avatar" aria-hidden="true">
-      <defs>
-        <linearGradient id={`va-${id}`} x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#d9ad8f" />
-          <stop offset="1" stopColor="#8f5d44" />
-        </linearGradient>
-      </defs>
-      <circle cx="48" cy="48" r="46" fill="#fbf4ee" stroke="#ead9cc" />
-      <g fill="none" stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        {voice === 'feminino' && <path d="M27 70c-2-12-1-26 3-35 4-9 11-14 18-14s14 5 18 14c4 9 5 23 3 35" />}
-        {voice === 'masculino' && <path d="M31 39c1-10 8-17 17-17s16 7 17 17" />}
-        {voice === 'neutro' && <path d="M29 52c-1-14 6-28 19-28s20 14 19 28" />}
-        <path d={voice === 'masculino' ? 'M33 40c0 15 6 28 15 28s15-13 15-28' : 'M34 40c0 15 6 27 14 27s14-12 14-27'} />
-        <path d="M40 44h.01M56 44h.01" strokeWidth="3" />
-        <path d="M48 47v7l-2 2" />
-        <path d="M43 60c3 2 7 2 10 0" />
-        <path d="M30 86c3-9 10-13 18-13s15 4 18 13" />
-      </g>
-    </svg>
-  );
+  // fotografias editoriais da escolha de comunicação (ilustram a opção; não são fotos da pessoa nem inferem nada)
+  return <img className="voice-avatar" src={VOICE_PHOTO[voice]} alt="" width={96} height={96} loading="eager" decoding="async" draggable={false} />;
 }
