@@ -289,6 +289,20 @@ export function SimulatorScreen() {
             <span className="spacer" />
             <span className="tiny muted num" data-testid="render-info">{setup.renderer.mode === 'webgl2' ? 'WebGL2' : 'Canvas 2D (sem efeitos de pele)'} · {renderMs.toFixed(0)} ms</span>
           </div>
+          <div className="sim-active" data-testid="sim-active" aria-live="polite">
+            {activeProcs.length === 0 ? (
+              <span className="small muted">Imagem original — nenhuma alteração simulada.</span>
+            ) : (
+              <>
+                <span className="tiny muted">Simulando:</span>
+                {activeProcs.map((p) => (
+                  <span key={p.id} className="chip tiny" data-testid={`sim-active-${p.id}`}>
+                    {p.label}: {p.params.filter((q) => Math.abs(params[p.id]?.[q.id] ?? 0) > 1e-6).map((q) => `${q.label.toLowerCase()} ${Math.round((params[p.id]![q.id] ?? 0) * 100)}%`).join(', ')}
+                  </span>
+                ))}
+              </>
+            )}
+          </div>
           {diagOn && entry.detection && (
             <DiagPanel
               layers={diagLayers}

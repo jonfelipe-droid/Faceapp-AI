@@ -676,3 +676,7 @@ table.data th { color: var(--muted); font-weight: 500; font-size: 12px; text-tra
 .dx-note { margin: 0; }
 .dx-card .linkish { margin-top: auto; align-self: flex-start; padding-top: 4px; }
 .dx-foot { margin: 10px 0 0; }
+
+/* simulador: o que está sendo simulado agora (zona técnica) */
+.sim-active { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 28px; }
+.sim-active .chip { white-space: normal; }
