@@ -69,3 +69,19 @@ giro frontal ±8°, obliquas 28–58°, perfis 60–100°. As verificações de 
 Pendente para decidir o ajuste: qual mensagem travou (centralize / mais devagar / mantenha / gire / estável),
 em quais vistas (só perfil ou também frontal e oblíquas) e se o rosto parecia bem enquadrado.
 Ajuste sem dado seria chute: afrouxar demais arrisca fotos tortas ou tremidas entrarem na análise.
+
+## Decisão — tolerância por vista (aguardando autorização para codificar)
+
+Pedido do usuário:
+- **Frontal (captura central): sem alteração.**
+- **Oblíquas e perfis: relaxar 10% nas tolerâncias de posicionamento.**
+- Alterações de código **somente após autorização explícita**.
+
+Proposta de mapeamento (a confirmar na autorização):
+- Centralização (`maxCenterOffset`): 0,20 → 0,22, só para oblíquas e perfis.
+- Deslocamento (`maxTranslation`): 0,90 → 0,99, só para oblíquas e perfis.
+- Velocidade, tremor, inclinação, rotação, sustentação e faixas de ângulo: sem alteração (não são "posicionamento").
+- Luz, nitidez e expressão (motor): sem alteração.
+
+Impacto no código: hoje a configuração é global (`ScanConfig`). Para aplicar só nas oblíquas e perfis, será
+preciso um parâmetro por vista (ex.: tolerâncias de posicionamento por `ViewId`), com testes unitários e E2E.
