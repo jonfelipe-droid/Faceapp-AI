@@ -584,7 +584,9 @@ export function FaceScanner({ mode, onComplete, onImport, onClose }: Props) {
     >
       {live && (
         <>
-          <video ref={video} className="sc-video" muted playsInline autoPlay data-testid="scan-video" style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
+          <div className="sc-cam" aria-hidden="true">
+            <video ref={video} className="sc-video" muted playsInline autoPlay data-testid="scan-video" style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
+          </div>
           <canvas ref={overlay} className="sc-overlay" data-testid="scan-overlay" style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
           <div className="sc-shade" aria-hidden="true" />
           <div ref={frame} className={`sc-frame ${ind.position === 'ok' ? 'ok' : ''}`} aria-hidden="true"><i /><i /><i /><i /></div>

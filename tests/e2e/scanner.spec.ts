@@ -274,7 +274,13 @@ test.describe('leitura facial', () => {
       const sc = page.getByTestId('face-scanner');
       await expect(sc).toHaveAttribute('data-phase', 'running', { timeout: 30_000 });
       await expect(page.getByTestId('scan-ind-light')).not.toHaveAttribute('data-state', 'waiting', { timeout: 30_000 });
-      for (const id of ['scan-close', 'scan-help', 'scan-instruction', 'scan-video', 'scan-gates', 'scan-hint']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+      for (const id of ['scan-close', 'scan-help', 'scan-instruction', 'scan-gates', 'scan-hint']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+      // prévia: cobre a largura da tela e mostra pelo menos 60% da imagem em cada eixo (o excedente é cortado)
+      const v = (await page.getByTestId('scan-video').boundingBox())!;
+      expect(v.x).toBeLessThanOrEqual(0.5);
+      expect(v.x + v.width).toBeGreaterThanOrEqual(vp.width - 0.5);
+      expect(Math.min(vp.width, v.width) / v.width).toBeGreaterThanOrEqual(0.59);
+      expect(Math.min(vp.height, v.height) / v.height).toBeGreaterThanOrEqual(0.59);
       const m = await sc.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth, h: el.getBoundingClientRect().height }));
       expect(m.sh - m.ch).toBeLessThanOrEqual(1);
       expect(m.sw - m.cw).toBeLessThanOrEqual(1);
