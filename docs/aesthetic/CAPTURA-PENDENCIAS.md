@@ -56,3 +56,16 @@ Próximo passo: confirmar com o aparelho qual é o caso (a, b ou c) antes de mud
 3. No modo Profissional, o texto na tela aparece espelhado (letras invertidas)?
 4. Em qual vista a leitura travou e por quanto tempo?
 5. Luz e nitidez ficaram verdes durante o travamento?
+
+## Feedback 3 — Tolerância de captura insuficiente
+
+Relato: a captura exige tolerância maior para o uso não ficar difícil.
+
+Tolerâncias atuais (`DEFAULT_SCAN_CONFIG`): centralização 0,20 da área visível; velocidade de giro 28°/s;
+inclinação 20°; rotação 12°; tremor 0,08; deslocamento 0,9; sustentação 700 ms com 2 candidatos; faixas de
+giro frontal ±8°, obliquas 28–58°, perfis 60–100°. As verificações de luz, nitidez e expressão são do motor
+(`assessQuality`) e não estão nesta lista.
+
+Pendente para decidir o ajuste: qual mensagem travou (centralize / mais devagar / mantenha / gire / estável),
+em quais vistas (só perfil ou também frontal e oblíquas) e se o rosto parecia bem enquadrado.
+Ajuste sem dado seria chute: afrouxar demais arrisca fotos tortas ou tremidas entrarem na análise.
