@@ -68,6 +68,7 @@ o lado direito do rosto, giro para a esquerda da pessoa). A seta na tela conside
 | Tolerância a falha momentânea | 250 ms |
 | Oferta de "seguir sem" | 12 s numa vista não obrigatória |
 | Separação mínima entre vistas | 15° |
+| Ajustes por vista (C3, `VIEW_TOLERANCE`) | frontal = gerais; oblíquas e perfis: centralização 0,22, deslocamento 0,99 |
 
 ## 3. Privacidade
 

@@ -81,6 +81,7 @@ URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`c
 | E11 | (ver log) | entrada com fotografia editorial em tela cheia; jornada Perfil → Privacidade → Captura (indicador de etapas, foto editorial, cartões de perfil com fotos, quatro cartões de consentimento com ícone e interruptor) | lógica de consentimento intacta; sem esferas/rostos geométricos como protagonistas; sem rolagem horizontal em 375×667 |
 | C1 | (ver log) | leitura facial contínua (scanner): modos individual (câmera frontal) e profissional (câmera traseira), 5 vistas automáticas com validação de pose, estabilidade, nitidez, luz, expressão e rastreamento; detalhes em `docs/aesthetic/CAPTURA-SCANNER.md` | unitários + E2E com câmera simulada; teste em aparelho real pendente |
 | C2 | (ver log) | reestruturação da experiência de captura: preparação → scanner em tela cheia (linha central luminosa, contorno, seta orbital 3D, indicadores Posição/Luz/Nitidez reais) → revisão (Refazer leitura / Aceitar e continuar → análise); ferramentas antigas recolhidas em "Outras formas de captura"; detalhes em `docs/aesthetic/CAPTURA-SCANNER.md` §7 | unitários + E2E com câmera simulada (12 cenários do scanner); teste em aparelho real pendente |
+| C3 | (ver log) | tolerância de captura por vista (`VIEW_TOLERANCE` em `scanSession.ts`): frontal inalterada; oblíquas e perfis +10% de centralização e deslocamento; detalhes em `docs/aesthetic/CAPTURA-PENDENCIAS.md` | unitários (22) + E2E do scanner |
 
 ### Pendências conhecidas
 

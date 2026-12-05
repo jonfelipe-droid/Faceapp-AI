@@ -56,7 +56,42 @@ export interface ScanConfig {
   centerY: number;
   /** tempo após o qual uma medida de luz/nitidez deixa de valer para os indicadores (ms) */
   indicatorStaleMs: number;
+  /**
+   * Ajustes de tolerância POR VISTA, aplicados por cima dos valores gerais acima (só os campos informados mudam).
+   * Ver VIEW_TOLERANCE.
+   */
+  viewTolerance: Partial<Record<ViewId, Partial<ViewTolerance>>>;
 }
+
+/** Tolerâncias que podem ser ajustadas separadamente em cada vista. */
+export type ViewTolerance = Pick<ScanConfig, 'maxCenterOffset' | 'maxTranslation' | 'maxPitch' | 'maxRoll' | 'maxYawSpeed' | 'maxJitter' | 'holdMs' | 'minCandidates'>;
+
+/**
+ * ===== TOLERÂNCIAS POR VISTA — ponto único de ajuste =====
+ * Cada vista usa os valores gerais de DEFAULT_SCAN_CONFIG, trocando só o que estiver listado aqui.
+ * Para ajustar uma vista, edite (ou acrescente) o campo dela; vista ausente = valores gerais.
+ *
+ *   maxCenterOffset  centralização: quanto o rosto pode fugir do centro da área visível (fração da tela)
+ *   maxTranslation   deslocamento: quanto o rosto pode se mover (distâncias interpupilares por segundo)
+ *   maxPitch/maxRoll inclinação do queixo / cabeça de lado (graus)
+ *   maxYawSpeed      velocidade máxima de giro (°/s)
+ *   maxJitter        tremor dos pontos entre quadros
+ *   holdMs           tempo sustentando a posição antes da foto (ms)
+ *   minCandidates    quadros bons necessários para escolher o melhor
+ *
+ * Luz, nitidez e expressão NÃO estão aqui: são verificações do motor de análise (assessQuality).
+ *
+ * Histórico:
+ *  - C3 (teste em aparelho real): frontal inalterada; oblíquas e perfis +10% de tolerância de posicionamento
+ *    (centralização 0,20 → 0,22; deslocamento 0,90 → 0,99).
+ */
+export const VIEW_TOLERANCE: Partial<Record<ViewId, Partial<ViewTolerance>>> = {
+  frontal: {},
+  obliqueLeft: { maxCenterOffset: 0.22, maxTranslation: 0.99 },
+  obliqueRight: { maxCenterOffset: 0.22, maxTranslation: 0.99 },
+  profileLeft: { maxCenterOffset: 0.22, maxTranslation: 0.99 },
+  profileRight: { maxCenterOffset: 0.22, maxTranslation: 0.99 },
+};
 
 export const DEFAULT_SCAN_CONFIG: ScanConfig = {
   order: SCAN_ORDER,
@@ -75,6 +110,7 @@ export const DEFAULT_SCAN_CONFIG: ScanConfig = {
   maxCenterOffset: 0.2,
   centerY: 0.42,
   indicatorStaleMs: 1500,
+  viewTolerance: VIEW_TOLERANCE,
 };
 
 /** Observação de um quadro. `quality` só vem nos quadros em que o relatório completo foi calculado. */
@@ -315,9 +351,15 @@ export class ScanSession {
     this.hintCount.clear();
   }
 
+  /** Configuração efetiva de uma vista: valores gerais + ajustes da vista (VIEW_TOLERANCE). */
+  configFor(view: ViewId | null): ScanConfig {
+    const t = view ? this.cfg.viewTolerance[view] : undefined;
+    return t ? { ...this.cfg, ...t } : this.cfg;
+  }
+
   push(o: ScanObservation): ScanFeedback {
-    const cfg = this.cfg;
     const view = this.target;
+    const cfg = this.configFor(view);
     const fb: ScanFeedback = {
       target: view,
       hint: 'done',

@@ -70,7 +70,7 @@ Pendente para decidir o ajuste: qual mensagem travou (centralize / mais devagar 
 em quais vistas (só perfil ou também frontal e oblíquas) e se o rosto parecia bem enquadrado.
 Ajuste sem dado seria chute: afrouxar demais arrisca fotos tortas ou tremidas entrarem na análise.
 
-## Decisão — tolerância por vista (aguardando autorização para codificar)
+## Decisão — tolerância por vista ✅ IMPLEMENTADA (C3)
 
 Pedido do usuário:
 - **Frontal (captura central): sem alteração.**
@@ -85,3 +85,17 @@ Proposta de mapeamento (a confirmar na autorização):
 
 Impacto no código: hoje a configuração é global (`ScanConfig`). Para aplicar só nas oblíquas e perfis, será
 preciso um parâmetro por vista (ex.: tolerâncias de posicionamento por `ViewId`), com testes unitários e E2E.
+
+### Implementação (C3, autorizada)
+
+- Arquivo: `src/core/capture/scanSession.ts`, tabela **`VIEW_TOLERANCE`** (ponto único de ajuste, comentada).
+  Cada vista usa os valores gerais de `DEFAULT_SCAN_CONFIG` e troca só os campos listados nela.
+- Valores aplicados: frontal sem mudança; oblíquas e perfis com centralização 0,22 e deslocamento 0,99.
+- Campos ajustáveis por vista: `maxCenterOffset`, `maxTranslation`, `maxPitch`, `maxRoll`, `maxYawSpeed`,
+  `maxJitter`, `holdMs`, `minCandidates`. Luz, nitidez e expressão continuam no motor (não entram aqui).
+- Como ajustar depois: editar o número da vista em `VIEW_TOLERANCE` (ex.: `profileLeft: { maxCenterOffset: 0.25 }`).
+- Testes unitários: valores efetivos por vista; mesmo rosto 21% fora do centro → frontal pede "centralize",
+  oblíqua captura; ajuste isolado de uma vista não afeta as outras.
+
+Feedback 1 (orientação no perfil) e Feedback 2 (seta no modo Profissional) continuam pendentes, aguardando
+as respostas do teste em aparelho.

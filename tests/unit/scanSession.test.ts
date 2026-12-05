@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { assessQuality, type QualityReport } from '../../src/core/capture/quality';
-import { DEFAULT_SCAN_CONFIG, frameMotion, SCAN_ORDER, ScanSession, type ScanObservation } from '../../src/core/capture/scanSession';
+import { DEFAULT_SCAN_CONFIG, frameMotion, SCAN_ORDER, ScanSession, VIEW_TOLERANCE, type ScanObservation } from '../../src/core/capture/scanSession';
 import type { HeadPose, ViewId } from '../../src/core/types';
 import { VIEW_YAW_WINDOWS } from '../../src/core/capture/pose';
 import { blurImage, loadFixture, scaleBrightness, transformLandmarks } from './helpers';
@@ -285,5 +285,53 @@ describe('leitura contínua: centralização e indicadores Posição / Luz / Nit
     s.push(obs(0, 0));
     expect(s.push(obs(1000, 0, { q: null })).indicators.light).toBe('ok');
     expect(s.push(obs(1000 + DEFAULT_SCAN_CONFIG.indicatorStaleMs + 200, 0, { q: null })).indicators.light).toBe('waiting');
+  });
+});
+
+describe('leitura contínua: tolerância por vista', () => {
+  /** área visível deslocada para que o centro do rosto fique a `off` (fração da largura) do centro dela */
+  const shifted = (off: number) => {
+    let cx = 0;
+    for (let i = 0; i < 468; i++) cx += lm0[i * 3];
+    cx /= 468;
+    const w = image.width;
+    return { x: cx - w / 2 - off * w, y: 0, w, h: image.height };
+  };
+
+  it('frontal usa os valores gerais; oblíquas e perfis têm +10% de centralização e deslocamento', () => {
+    const s = new ScanSession();
+    expect(s.configFor('frontal').maxCenterOffset).toBe(DEFAULT_SCAN_CONFIG.maxCenterOffset);
+    expect(s.configFor('frontal').maxTranslation).toBe(DEFAULT_SCAN_CONFIG.maxTranslation);
+    for (const v of ['obliqueLeft', 'obliqueRight', 'profileLeft', 'profileRight'] as const) {
+      const c = s.configFor(v);
+      expect(c.maxCenterOffset).toBeCloseTo(DEFAULT_SCAN_CONFIG.maxCenterOffset * 1.1, 6);
+      expect(c.maxTranslation).toBeCloseTo(DEFAULT_SCAN_CONFIG.maxTranslation * 1.1, 6);
+      // o restante não muda
+      for (const k of ['maxPitch', 'maxRoll', 'maxYawSpeed', 'maxJitter', 'holdMs', 'minCandidates'] as const) expect(c[k]).toBe(DEFAULT_SCAN_CONFIG[k]);
+    }
+    expect(DEFAULT_SCAN_CONFIG.viewTolerance).toBe(VIEW_TOLERANCE);
+  });
+
+  it('mesmo rosto 21% fora do centro: frontal pede para centralizar; oblíqua aceita e captura', () => {
+    const s = new ScanSession();
+    const visible = shifted(0.21);
+    const front: ReturnType<ScanSession['push']>[] = [];
+    for (let t = 0; t < 1600; t += 80) front.push(s.push({ ...obs(t, 0), visible }));
+    expect(front.some((f) => f.captured)).toBe(false);
+    expect(front.at(-1)!.hint).toBe('center');
+    // frontal registrada com o rosto centralizado
+    let t = 2000;
+    for (; t < 3400 && s.target === 'frontal'; t += 80) s.push(obs(t, 0));
+    expect(s.target).toBe('obliqueLeft');
+    const obl: ReturnType<ScanSession['push']>[] = [];
+    for (const end = t + 1600; t < end; t += 80) obl.push(s.push({ ...obs(t, targetYaw('obliqueLeft')), visible }));
+    expect(obl.some((f) => f.captured?.view === 'obliqueLeft')).toBe(true);
+  });
+
+  it('cada vista pode ser ajustada separadamente pela configuração', () => {
+    const s = new ScanSession({ viewTolerance: { profileLeft: { holdMs: 1500 } } });
+    expect(s.configFor('profileLeft').holdMs).toBe(1500);
+    expect(s.configFor('obliqueLeft').holdMs).toBe(DEFAULT_SCAN_CONFIG.holdMs);
+    expect(s.configFor('frontal')).toEqual(s.cfg);
   });
 });
