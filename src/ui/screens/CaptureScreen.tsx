@@ -8,8 +8,11 @@ import { go } from '../../app/router';
 import { useApp } from '../../app/store';
 import { sweepVideoFile } from '../../app/videoSweep';
 import { CameraCapture, type CameraMode, type CapturedFrame } from '../components/CameraCapture';
+import { FaceScanner, type ScanMode } from '../components/FaceScanner';
+import type { ScanLimitation } from '../../core/capture/scanSession';
+import { EditorialPhoto } from '../components/brandArt';
 import { ProfileAnnotator } from '../components/ProfileAnnotator';
-import { IconCamera, IconRotate, IconTrash, IconUpload, IconVideo } from '../components/Icons';
+import { IconArrowRight, IconCamera, IconPhone, IconRotate, IconShield, IconTrash, IconUpload, IconVideo } from '../components/Icons';
 import { CaptureGuideArt } from '../components/captureGuide';
 import { voiceText } from '../../app/voice';
 import { QualityPanel } from '../components/QualityPanel';
@@ -73,6 +76,8 @@ export function CaptureScreen() {
   const voice = useApp((s) => s.voice);
   const { setCapture, removeCapture, setBusy, notify, setManualPoints } = useApp.getState();
   const [camera, setCamera] = useState<{ mode: CameraMode; targets: ViewId[] } | null>(null);
+  const [scan, setScan] = useState<ScanMode | null>(null);
+  const [scanLimits, setScanLimits] = useState<ScanLimitation[]>([]);
   const [selected, setSelected] = useState<ViewId>('frontal');
   const [pending, setPending] = useState<Pending[]>([]);
   const [annotate, setAnnotate] = useState<ViewId | null>(null);
@@ -134,6 +139,20 @@ export function CaptureScreen() {
     }
   };
 
+  /** Leitura contínua: as vistas escolhidas seguem pelo mesmo caminho das demais capturas. */
+  const onScanComplete = async (frames: CapturedFrame[], limitations: ScanLimitation[]) => {
+    setScanLimits(limitations);
+    for (const fr of frames) {
+      setBusy(`Analisando ${VIEW_LABEL[fr.view]} (múltiplas passagens)…`);
+      try {
+        await handleCanvas(fr.canvas, 'camera', fr.view, VIEW_LABEL[fr.view], fr.detection);
+      } finally {
+        setBusy(null);
+      }
+    }
+    if (frames.length) setSelected('frontal');
+  };
+
   const onVideo = async (files: FileList | null) => {
     const f = files?.[0];
     if (!f) return;
@@ -157,11 +176,45 @@ export function CaptureScreen() {
     <div>
       <div className="page-head">
         <div>
-          <div className="eyebrow">Captura guiada</div>
-          <h1 className="display">Capture seu rosto</h1>
-          <p className="lede">{voiceText(voice, { f: 'Uma vista por vez — você será guiada em cada etapa.', m: 'Uma vista por vez — você será guiado em cada etapa.', n: 'Uma vista por vez, com orientação em cada etapa.' })} A frontal é obrigatória; as outras quatro deixam a análise de perfil e contorno mais completa.</p>
+          <div className="eyebrow">Etapa 3 de 3 · Captura</div>
+          <h1 className="display">Leitura facial guiada</h1>
+          <p className="lede">{voiceText(voice, { f: 'A câmera lê seu rosto em 5 posições, de forma automática — você só segue as orientações na tela.', m: 'A câmera lê seu rosto em 5 posições, de forma automática — você só segue as orientações na tela.', n: 'A câmera lê o rosto em 5 posições, de forma automática — basta seguir as orientações na tela.' })}</p>
         </div>
       </div>
+
+      <section className="scan-modes" data-testid="scan-modes" aria-label="Modos de leitura">
+        <figure className="scan-hero" aria-hidden="true">
+          <EditorialPhoto sizes="(min-width: 900px) 30vw, 90vw" />
+          <span className="scan-corners" />
+        </figure>
+        <div className="scan-options">
+          <button type="button" className="scan-mode" onClick={() => setScan('self')} data-testid="scan-mode-self">
+            <span className="sm-icon"><IconPhone /></span>
+            <span className="sm-body">
+              <strong>Análise individual</strong>
+              <span className="small">Câmera frontal. Segure o celular, olhe para a tela e gire a cabeça devagar quando pedirmos — as cinco vistas são registradas sozinhas.</span>
+            </span>
+            <span className="sm-cta">Iniciar leitura <IconArrowRight /></span>
+          </button>
+          <button type="button" className="scan-mode" onClick={() => setScan('pro')} data-testid="scan-mode-pro">
+            <span className="sm-icon"><IconCamera /></span>
+            <span className="sm-body">
+              <strong>Análise profissional</strong>
+              <span className="small">Câmera traseira, para clínicas e consultórios. O profissional enquadra; o paciente faz os movimentos indicados.</span>
+            </span>
+            <span className="sm-cta">Iniciar leitura <IconArrowRight /></span>
+          </button>
+          <p className="tiny muted scan-note"><IconShield /> Leitura no seu aparelho: nenhuma imagem é enviada. Já tem fotos profissionais? <button type="button" className="linkish" onClick={() => fileRef.current?.click()} data-testid="scan-import-photos">Importar fotos</button></p>
+        </div>
+      </section>
+
+      {scanLimits.length > 0 && (
+        <div className="notice small scan-limits" data-testid="scan-limits">
+          <strong>Limitações registradas na leitura:</strong> {scanLimits.map((l) => `${VIEW_LABEL[l.view]} — ${l.reason}`).join('; ')}. Você pode completar essas vistas abaixo, com a câmera ou importando fotos.
+        </div>
+      )}
+
+      <h2 className="capture-review-title">Vistas da leitura</h2>
 
       <ol className="capture-steps" aria-label="Vistas da captura">
         {VIEW_IDS.map((v, i) => {
@@ -337,6 +390,7 @@ export function CaptureScreen() {
         </div>
       </div>
 
+      {scan && <FaceScanner mode={scan} onComplete={onScanComplete} onImport={() => fileRef.current?.click()} onClose={() => setScan(null)} />}
       {camera && <CameraCapture mode={camera.mode} targets={camera.targets} onCapture={onCameraFrames} onClose={() => setCamera(null)} />}
     </div>
   );

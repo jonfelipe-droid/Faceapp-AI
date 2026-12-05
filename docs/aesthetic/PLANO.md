@@ -79,6 +79,7 @@ URL do pdfmake recusa qualquer outra, e a CSP/guarda de saída seguem iguais (`c
 | E9 | `937edde` | vírgula decimal nos textos exibidos; respiro sob o topo no celular; "Simulando" com altura fixa (réguas estáveis); revisão em iPhone SE/15, iPad e desktop sem rolagem horizontal | 355 · 76 E2E + 22 reexecutados após a correção |
 | E10 | (ver log) | publicação na Netlify (deploy `6b12a3c3…`, https://faceform-ai-m02.netlify.app) | validação do site publicado 1/1; PDF com fotos gerado no site real (7 págs.), sem requisições externas |
 | E11 | (ver log) | entrada com fotografia editorial em tela cheia; jornada Perfil → Privacidade → Captura (indicador de etapas, foto editorial, cartões de perfil com fotos, quatro cartões de consentimento com ícone e interruptor) | lógica de consentimento intacta; sem esferas/rostos geométricos como protagonistas; sem rolagem horizontal em 375×667 |
+| C1 | (ver log) | leitura facial contínua (scanner): modos individual (câmera frontal) e profissional (câmera traseira), 5 vistas automáticas com validação de pose, estabilidade, nitidez, luz, expressão e rastreamento; detalhes em `docs/aesthetic/CAPTURA-SCANNER.md` | unitários + E2E com câmera simulada; teste em aparelho real pendente |
 
 ### Pendências conhecidas
 

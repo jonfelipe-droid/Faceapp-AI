@@ -15,7 +15,9 @@ const out = join(root, 'tests/fixtures/generated');
 const synth = join(out, 'synthetic');
 mkdirSync(synth, { recursive: true });
 const force = process.argv.includes('--force');
-if (!force && existsSync(join(out, 'DONE'))) {
+// --camera-only: regenera apenas o vídeo da câmera simulada (e o .webm), sem tocar nas demais fixtures
+const cameraOnly = process.argv.includes('--camera-only');
+if (!force && !cameraOnly && existsSync(join(out, 'DONE'))) {
   console.log('[fixtures] já geradas (use --force para regenerar)');
   process.exit(0);
 }
@@ -36,14 +38,14 @@ const save = (name, r) => {
   writeFileSync(join(out, `${name}.meta.json`), JSON.stringify({ width: r.rgba.w, height: r.rgba.h }));
 };
 
-const sources = ['portrait.jpg', 'business-person.png', 'face_stylizer_test_image.png', 'man-woman-okay.jpg', 'woman_hands.jpg'];
+const sources = cameraOnly ? [] : ['portrait.jpg', 'business-person.png', 'face_stylizer_test_image.png', 'man-woman-okay.jpg', 'woman_hands.jpg'];
 for (const f of sources) {
   const r = await page.evaluate((f) => window.harnessGen.fixture('/tests/fixtures/mediapipe/' + f), f);
   save(f.replace(/\.[a-z]+$/, ''), r);
   console.log('[fixtures]', f, r.det ? `faces=${r.det.faceCount} passes=${r.det.passes}` : 'sem rosto');
 }
 const truth = [];
-for (const y of [0, 20, -20, 45, -45, 60, -60]) {
+for (const y of cameraOnly ? [] : [0, 20, -20, 45, -45, 60, -60]) {
   const r = await page.evaluate(([y, z]) => window.harnessGen.synthetic('/tests/fixtures/mediapipe/business-person.png', y, z), [y, Z_SCALE]);
   const name = `synthetic_yaw${y}`;
   writeFileSync(join(synth, `${name}.png`), Buffer.from(r.png.split(',')[1], 'base64'));
@@ -52,14 +54,17 @@ for (const y of [0, 20, -20, 45, -45, 60, -60]) {
   truth.push({ name, renderRotY: y, expectedYawSign: -Math.sign(y) });
   console.log('[fixtures] sintética', name, r.det ? 'detectada' : 'sem rosto');
 }
-writeFileSync(join(synth, 'truth.json'), JSON.stringify(truth, null, 2));
+if (!cameraOnly) writeFileSync(join(synth, 'truth.json'), JSON.stringify(truth, null, 2));
 
-// vídeo Y4M (C420jpeg) para --use-file-for-fake-video-capture: varredura 0 → +70 → 0 → −70 → 0
+// vídeo Y4M (C420jpeg) para --use-file-for-fake-video-capture: varredura 0 → +45 → +62 → +70 → 0 → −45 → −62 → −70 → 0,
+// com pausas curtas em 45°, 62° e 70° — como uma pessoa que segue a orientação "gire devagar… segure".
 const W = 480, H = 360, FPS = 10;
 const seq = [];
 const hold = (y, n) => { for (let i = 0; i < n; i++) seq.push(y); };
 const ramp = (a, b, n) => { for (let i = 0; i < n; i++) seq.push(a + ((b - a) * i) / (n - 1)); };
-hold(0, 25); ramp(0, 70, 30); hold(70, 8); ramp(70, 0, 20); ramp(0, -70, 30); hold(-70, 8); ramp(-70, 0, 20); hold(0, 10);
+// (62° é o maior giro em que o rosto sintético ainda é rastreado de forma estável)
+hold(0, 25); ramp(0, 45, 15); hold(45, 14); ramp(45, 62, 7); hold(62, 16); ramp(62, 70, 3); hold(70, 6); ramp(70, 0, 20);
+ramp(0, -45, 15); hold(-45, 14); ramp(-45, -62, 7); hold(-62, 16); ramp(-62, -70, 3); hold(-70, 6); ramp(-70, 0, 20); hold(0, 10);
 const y4m = openSync(join(out, 'fake-camera.y4m'), 'w');
 writeSync(y4m, `YUV4MPEG2 W${W} H${H} F${FPS}:1 Ip A1:1 C420jpeg\n`);
 for (const yaw of seq) {
