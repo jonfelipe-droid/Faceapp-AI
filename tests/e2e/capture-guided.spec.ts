@@ -4,7 +4,7 @@
  * confirmação, refazer e pular (só nas opcionais). Importação, câmera, vídeo e marcação manual preservados.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { acceptConsent, FX, GEN, guard } from './helpers';
+import { acceptConsent, FX, GEN, guard, openCaptureTools } from './helpers';
 
 async function importForCurrentStep(page: Page, file: string, view: string) {
   await page.getByTestId('capture-step').getByTestId('step-import').click();
@@ -17,6 +17,7 @@ test.describe('captura guiada (sequencial)', () => {
   test('uma vista por vez: orientação, importação, qualidade real, confirmar, pular e concluir', async ({ page }) => {
     const g = guard(page);
     await acceptConsent(page);
+    await openCaptureTools(page);
     const step = page.getByTestId('capture-step');
     // 1ª etapa: frontal (obrigatória) — sem opção de pular, com ilustração e orientações
     await expect(step).toHaveAttribute('data-view', 'frontal');
@@ -66,6 +67,7 @@ test.describe('captura guiada (sequencial)', () => {
 
   test('outras formas de enviar continuam disponíveis (várias fotos, câmera para todas as vistas, varredura, vídeo)', async ({ page }) => {
     await acceptConsent(page);
+    await openCaptureTools(page);
     for (const id of ['upload-photos', 'open-camera', 'open-sweep', 'upload-video']) await expect(page.getByTestId(id)).toBeVisible();
     await page.getByTestId('file-input').setInputFiles([FX('business-person.png'), GEN('synthetic/synthetic_yaw45.png')]);
     await page.waitForFunction(() => Object.keys((window as any).__faceform.get().captures).length === 2, null, { timeout: 120_000 });
@@ -75,6 +77,7 @@ test.describe('captura guiada (sequencial)', () => {
 
   test('a ilustração segue a preferência de comunicação; as instruções e a análise não mudam', async ({ page }) => {
     await acceptConsent(page);
+    await openCaptureTools(page);
     const art = async () => page.getByTestId('capture-step').locator('svg.capture-guide').innerHTML();
     const text = async () => page.getByTestId('capture-step').locator('.cs-body').innerText();
     const neutral = [await art(), await text()];
@@ -87,6 +90,7 @@ test.describe('captura guiada (sequencial)', () => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await acceptConsent(page);
+    await openCaptureTools(page);
     await expect(page.getByTestId('capture-step')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - 375)).toBeLessThanOrEqual(1);
     await page.getByTestId('slot-profileRight').scrollIntoViewIfNeeded();

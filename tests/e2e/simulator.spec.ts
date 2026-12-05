@@ -204,7 +204,7 @@ test.describe('privacidade', () => {
     const dbs = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
     expect(dbs).not.toContain('faceform-secure');
     await page.reload();
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     expect(await state<number>(page, `(s) => Object.keys(s.captures).length`)).toBe(0);
   });
 });

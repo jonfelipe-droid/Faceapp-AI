@@ -47,7 +47,7 @@ const targetYaw = (v: ViewId) => VIEW_YAW_WINDOWS[v].target;
 describe('leitura contínua: sequência e captura automática', () => {
   it('ordem padrão e captura automática das cinco vistas, sem nenhum toque, cada uma com o melhor quadro', () => {
     const s = new ScanSession();
-    expect(SCAN_ORDER).toEqual(['frontal', 'obliqueRight', 'obliqueLeft', 'profileRight', 'profileLeft']);
+    expect(SCAN_ORDER).toEqual(['frontal', 'obliqueLeft', 'profileLeft', 'obliqueRight', 'profileRight']);
     let t = 0;
     for (const v of SCAN_ORDER) {
       expect(s.target).toBe(v);
@@ -89,16 +89,19 @@ describe('leitura contínua: sequência e captura automática', () => {
   it('não avança enquanto a vista atual não for aprovada; orienta o sentido do giro', () => {
     const s = new ScanSession();
     hold(s, 0, 1000, 0);
-    expect(s.target).toBe('obliqueRight'); // yaw alvo −45 → girar para a ESQUERDA da pessoa
-    const fb = s.push(obs(1100, -10));
+    expect(s.target).toBe('obliqueLeft'); // yaw alvo +45 → girar para a DIREITA da pessoa
+    const fb = s.push(obs(1100, 10));
     expect(fb.hint).toBe('turn');
-    expect(fb.turn).toBe(-1);
-    // ângulos de outras vistas (ex.: oblíqua esquerda) não são aproveitados fora de ordem
-    hold(s, 1200, 1500, 45);
-    expect(s.target).toBe('obliqueRight');
-    expect(s.result.captured.obliqueLeft).toBeUndefined();
+    expect(fb.turn).toBe(1);
+    // ângulos de outras vistas (ex.: oblíqua direita) não são aproveitados fora de ordem
+    hold(s, 1200, 1500, -45);
+    expect(s.target).toBe('obliqueLeft');
+    expect(s.result.captured.obliqueRight).toBeUndefined();
+    expect(s.push(obs(2900, -20)).turn).toBe(1);
     // passou do ponto: "volte um pouco"
-    expect(s.push(obs(3000, -75)).hint).toBe('turnBack');
+    const back = s.push(obs(3000, 75));
+    expect(back.hint).toBe('turnBack');
+    expect(back.turn).toBe(-1);
   });
 });
 
@@ -163,7 +166,11 @@ describe('leitura contínua: validações de qualidade', () => {
   });
 
   it('cabeça inclinada, rosto ausente e mais de um rosto geram orientações específicas', () => {
-    expect(new ScanSession().push(obs(0, 0, { pitch: 25 })).hint).toBe('levelChin');
+    // pitch > 0 = queixo para cima → abaixar; pitch < 0 → levantar
+    const down = new ScanSession().push(obs(0, 0, { pitch: 25 }));
+    expect([down.hint, down.vturn]).toEqual(['lookDown', -1]);
+    const up = new ScanSession().push(obs(0, 0, { pitch: -25 }));
+    expect([up.hint, up.vturn]).toEqual(['lookUp', 1]);
     expect(new ScanSession().push(obs(0, 0, { roll: 20 })).hint).toBe('straighten');
     expect(new ScanSession().push({ ...obs(0, 0), landmarks: null, pose: null, faceCount: 0 }).hint).toBe('noFace');
     expect(new ScanSession().push(obs(0, 0, { faces: 2 })).hint).toBe('multipleFaces');
@@ -203,33 +210,33 @@ describe('leitura contínua: duplicatas, limitações, interrupção', () => {
     expect(s.skip()).toBeNull(); // frontal não pode ser pulada
     expect(s.finishEarly()).toBe(false);
     hold(s, 0, 1000, 0);
-    expect(s.target).toBe('obliqueRight');
-    expect(s.push(obs(1100, -10)).canSkip).toBe(false);
-    const fbs = hold(s, 1200, 5200, -10, { q: Q_BLUR });
+    expect(s.target).toBe('obliqueLeft');
+    expect(s.push(obs(1100, 10)).canSkip).toBe(false);
+    const fbs = hold(s, 1200, 5200, 10, { q: Q_BLUR });
     expect(fbs.at(-1)!.canSkip).toBe(true);
     const lim = s.skip();
-    expect(lim).toEqual({ view: 'obliqueRight', reason: 'ângulo da vista não alcançado' });
-    expect(s.target).toBe('obliqueLeft');
+    expect(lim).toEqual({ view: 'obliqueLeft', reason: 'ângulo da vista não alcançado' });
+    expect(s.target).toBe('profileLeft');
     expect(s.finishEarly()).toBe(true);
     expect(s.done).toBe(true);
-    expect(s.result.limitations.map((l) => l.view)).toEqual(['obliqueRight', 'obliqueLeft', 'profileRight', 'profileLeft']);
+    expect(s.result.limitations.map((l) => l.view)).toEqual(['obliqueLeft', 'profileLeft', 'obliqueRight', 'profileRight']);
     expect(Object.keys(s.result.captured)).toEqual(['frontal']);
   });
 
   it('interrupção da câmera: descarta estabilidade e candidatos, mantém as vistas já registradas', () => {
     const s = new ScanSession();
     hold(s, 0, 1000, 0);
-    s.push(obs(1100, -45));
-    s.push(obs(1300, -45));
+    s.push(obs(1100, 45));
+    s.push(obs(1300, 45));
     expect(s.liveCandidateIds.length).toBeGreaterThan(0);
     s.interrupt();
     expect(s.liveCandidateIds).toEqual([]);
     expect(s.result.captured.frontal).toBeDefined();
-    expect(s.target).toBe('obliqueRight');
+    expect(s.target).toBe('obliqueLeft');
     // depois de retomar, precisa sustentar de novo
-    expect(s.push(obs(5000, -45)).captured).toBeNull();
-    const fbs = hold(s, 5080, 1000, -45);
-    expect(fbs.some((f) => f.captured?.view === 'obliqueRight')).toBe(true);
+    expect(s.push(obs(5000, 45)).captured).toBeNull();
+    const fbs = hold(s, 5080, 1000, 45);
+    expect(fbs.some((f) => f.captured?.view === 'obliqueLeft')).toBe(true);
   });
 
   it('quadros sem relatório de qualidade contam para a estabilidade, mas não viram candidatos', () => {
@@ -237,5 +244,46 @@ describe('leitura contínua: duplicatas, limitações, interrupção', () => {
     const fbs = hold(s, 0, 3000, 0, { q: null });
     expect(fbs.some((f) => f.candidate || f.captured)).toBe(false);
     expect(fbs.at(-1)!.hold).toBe(0);
+  });
+});
+
+describe('leitura contínua: centralização e indicadores Posição / Luz / Nitidez', () => {
+  it('rosto fora do centro da área visível: orienta a centralizar e não captura', () => {
+    const s = new ScanSession();
+    // a área visível na tela é a metade esquerda da imagem; o rosto está à direita dela
+    const visible = { x: 0, y: 0, w: image.width * 0.62, h: image.height };
+    const out = [];
+    for (let t = 0; t < 2000; t += 80) out.push(s.push({ ...obs(t, 0), visible }));
+    expect(out.some((f) => f.captured)).toBe(false);
+    expect(out.at(-1)!.hint).toBe('center');
+    expect(out.at(-1)!.indicators.position).toBe('adjusting');
+    // com a área inteira visível, o mesmo rosto está centralizado e é capturado
+    const s2 = new ScanSession();
+    expect(hold(s2, 0, 1200, 0).some((f) => f.captured)).toBe(true);
+  });
+
+  it('indicadores independentes e ligados às métricas reais do motor', () => {
+    // sem rosto: tudo aguardando
+    const none = new ScanSession().push({ ...obs(0, 0), landmarks: null, pose: null, faceCount: 0 });
+    expect(none.indicators).toEqual({ position: 'waiting', light: 'waiting', sharpness: 'waiting' });
+    // rosto bem posicionado, imagem borrada: posição ok, luz ok, nitidez ajustando
+    const blur = new ScanSession().push(obs(0, 0, { q: Q_BLUR }));
+    expect(blur.indicators).toEqual({ position: 'ok', light: 'ok', sharpness: 'adjusting' });
+    // escuro: luz ajustando (a nitidez segue a medida real, independente)
+    const dark = new ScanSession().push(obs(0, 0, { q: Q_DARK }));
+    expect(dark.indicators.light).toBe('adjusting');
+    expect(dark.indicators.position).toBe('ok');
+    // fora do ângulo pedido: posição ajustando, luz e nitidez continuam valendo
+    const turn = new ScanSession().push(obs(0, 30));
+    expect(turn.indicators).toEqual({ position: 'adjusting', light: 'ok', sharpness: 'ok' });
+    // tudo certo
+    expect(new ScanSession().push(obs(0, 0)).indicators).toEqual({ position: 'ok', light: 'ok', sharpness: 'ok' });
+  });
+
+  it('luz e nitidez voltam a "aguardando" quando a última medida fica antiga', () => {
+    const s = new ScanSession();
+    s.push(obs(0, 0));
+    expect(s.push(obs(1000, 0, { q: null })).indicators.light).toBe('ok');
+    expect(s.push(obs(1000 + DEFAULT_SCAN_CONFIG.indicatorStaleMs + 200, 0, { q: null })).indicators.light).toBe('waiting');
   });
 });

@@ -91,7 +91,7 @@ test.describe('entrada do Aesthetic', () => {
     await expect(page.getByTestId('consent-sharing')).toContainText('a cada envio');
     await accept.click();
     await expect(page).toHaveURL(/#\/meu-rosto$/);
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('faceform.consent.v1') || '{}'));
     expect(rec).toMatchObject({ processing: true, persistence: false, ageConfirmed: true, version: 2 });
     // nada foi gravado sem o consentimento de armazenamento
@@ -132,7 +132,7 @@ test.describe('entrada do Aesthetic', () => {
     await page.goto('/');
     await passOnboarding(page);
     await page.reload();
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     await expect(page.getByTestId('entry')).toHaveCount(0);
     await page.goto('/#/privacidade');
     await expect(page.getByTestId('privacy-voice')).toContainText('Neutro');

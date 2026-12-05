@@ -19,8 +19,12 @@ import type { HeadPose, LandmarkArray, ViewId } from '../types';
 import { geometricYaw, poseScoreForView, VIEW_YAW_WINDOWS } from './pose';
 import type { QualityReport } from './quality';
 
-/** Ordem padrão da leitura (pedido do produto): frontal → oblíqua D → oblíqua E → perfil D → perfil E. */
-export const SCAN_ORDER: ViewId[] = ['frontal', 'obliqueRight', 'obliqueLeft', 'profileRight', 'profileLeft'];
+/**
+ * Ordem padrão da leitura — um movimento contínuo e natural: de frente, gira para a DIREITA da pessoa
+ * (oblíqua → perfil, que mostram o lado ESQUERDO do rosto), volta e gira para a ESQUERDA (oblíqua → perfil,
+ * lado DIREITO do rosto). Os IDs seguem a convenção anatômica do app (a vista leva o nome do lado mostrado).
+ */
+export const SCAN_ORDER: ViewId[] = ['frontal', 'obliqueLeft', 'profileLeft', 'obliqueRight', 'profileRight'];
 
 export interface ScanConfig {
   order: ViewId[];
@@ -46,6 +50,12 @@ export interface ScanConfig {
   minYawSeparation: number;
   /** vistas sem as quais a leitura não pode ser concluída */
   required: ViewId[];
+  /** deslocamento máximo do centro do rosto em relação ao centro da área visível (fração da área) */
+  maxCenterOffset: number;
+  /** altura do centro-alvo do rosto na área visível (0 = topo, 1 = base); o enquadramento da tela usa o mesmo */
+  centerY: number;
+  /** tempo após o qual uma medida de luz/nitidez deixa de valer para os indicadores (ms) */
+  indicatorStaleMs: number;
 }
 
 export const DEFAULT_SCAN_CONFIG: ScanConfig = {
@@ -62,6 +72,9 @@ export const DEFAULT_SCAN_CONFIG: ScanConfig = {
   offerSkipAfterMs: 12_000,
   minYawSeparation: 15,
   required: ['frontal'],
+  maxCenterOffset: 0.2,
+  centerY: 0.42,
+  indicatorStaleMs: 1500,
 };
 
 /** Observação de um quadro. `quality` só vem nos quadros em que o relatório completo foi calculado. */
@@ -74,6 +87,11 @@ export interface ScanObservation {
   imageWidth: number;
   imageHeight: number;
   quality: QualityReport | null;
+  /**
+   * Área da imagem efetivamente visível na tela (a prévia corta o vídeo para preencher a tela). Centralização e
+   * enquadramento são avaliados nela — o rosto precisa estar onde a pessoa o vê. Ausente = imagem inteira.
+   */
+  visible?: { x: number; y: number; w: number; h: number };
 }
 
 export type HintCode =
@@ -81,9 +99,11 @@ export type HintCode =
   | 'multipleFaces'
   | 'tooFar'
   | 'framing'
+  | 'center'
   | 'turn'
   | 'turnBack'
-  | 'levelChin'
+  | 'lookUp'
+  | 'lookDown'
   | 'straighten'
   | 'tooFast'
   | 'unstable'
@@ -97,6 +117,9 @@ export type HintCode =
 
 export type GateStatus = 'ok' | 'warn' | 'bad' | 'pending';
 
+/** Estado de um indicador da interface: aguardando (sem dado) · ajustando · aprovado. */
+export type IndicatorState = 'waiting' | 'adjusting' | 'ok';
+
 export interface ScanFeedback {
   target: ViewId | null;
   hint: HintCode;
@@ -104,6 +127,15 @@ export interface ScanFeedback {
   turn: -1 | 0 | 1;
   /** quanto falta, em graus (para animar a seta) */
   yawError: number;
+  /** movimento vertical pedido (+1 = levantar o rosto, −1 = abaixar) */
+  vturn: -1 | 0 | 1;
+  /**
+   * Indicadores POSIÇÃO / LUZ / NITIDEZ, ligados às mesmas regras que liberam a captura:
+   *  posição = rosto presente, enquadrado, centralizado e na orientação pedida (giro, inclinação, rotação);
+   *  luz = verificação "lighting" do motor sem reprovação; nitidez = verificação "sharpness" sem reprovação.
+   * Luz e nitidez vêm do último relatório completo (válido por `indicatorStaleMs`).
+   */
+  indicators: { position: IndicatorState; light: IndicatorState; sharpness: IndicatorState };
   /** progresso da vista atual (0..1): posição sustentada × candidatos */
   hold: number;
   /** indicadores resumidos para a interface */
@@ -143,7 +175,9 @@ const HINT_REASON: Partial<Record<HintCode, string>> = {
   framing: 'rosto fora do enquadramento',
   turn: 'ângulo da vista não alcançado',
   turnBack: 'ângulo da vista não alcançado',
-  levelChin: 'cabeça inclinada (queixo)',
+  center: 'rosto fora do centro',
+  lookUp: 'cabeça inclinada (queixo)',
+  lookDown: 'cabeça inclinada (queixo)',
   straighten: 'cabeça inclinada para o lado',
   tooFast: 'movimento rápido demais',
   unstable: 'rastreamento instável (possível oclusão)',
@@ -206,6 +240,9 @@ export class ScanSession {
   private candidates: ScanCandidate[] = [];
   private targetSince: number | null = null;
   private hintCount = new Map<HintCode, number>();
+  /** últimas medidas do motor para os indicadores de luz e nitidez */
+  private lastLight: { s: IndicatorState; t: number } | null = null;
+  private lastSharp: { s: IndicatorState; t: number } | null = null;
   readonly result: ScanResult = { captured: {}, limitations: [] };
 
   constructor(cfg: Partial<ScanConfig> = {}) {
@@ -232,6 +269,8 @@ export class ScanSession {
     this.lastGood = -Infinity;
     this.candidates = [];
     this.targetSince = null;
+    this.lastLight = null;
+    this.lastSharp = null;
   }
 
   canSkip(now: number): boolean {
@@ -284,6 +323,8 @@ export class ScanSession {
       hint: 'done',
       turn: 0,
       yawError: 0,
+      vturn: 0,
+      indicators: { position: 'waiting', light: 'waiting', sharpness: 'waiting' },
       hold: 0,
       gates: { position: 'pending', framing: 'pending', quality: 'pending' },
       candidate: false,
@@ -294,6 +335,16 @@ export class ScanSession {
     };
     if (!view) return fb;
     if (this.targetSince === null) this.targetSince = o.t;
+
+    // luz e nitidez: medidas reais do motor, atualizadas sempre que há relatório completo
+    if (o.quality) {
+      const qs = (id: string) => o.quality!.checks.find((c) => c.id === id)?.status;
+      this.lastLight = { s: qs('lighting') === 'fail' ? 'adjusting' : 'ok', t: o.t };
+      this.lastSharp = { s: qs('sharpness') === 'fail' ? 'adjusting' : 'ok', t: o.t };
+    }
+    const fresh = (m: { s: IndicatorState; t: number } | null): IndicatorState => (m && o.t - m.t <= cfg.indicatorStaleMs && o.faceCount === 1 ? m.s : 'waiting');
+    fb.indicators.light = fresh(this.lastLight);
+    fb.indicators.sharpness = fresh(this.lastSharp);
 
     const prev = this.prev && o.t > this.prev.t ? this.prev : null;
     this.prev = o.landmarks && o.pose ? o : null;
@@ -314,6 +365,7 @@ export class ScanSession {
       fb.gates.framing = 'bad';
       return fail('noFace');
     }
+    fb.indicators.position = 'adjusting';
     if (o.faceCount > 1) {
       fb.gates.framing = 'bad';
       return fail('multipleFaces');
@@ -333,13 +385,22 @@ export class ScanSession {
     // enquadramento (quadro inteiro, rosto grande o bastante)
     const ipd = interpupillary(lm);
     const ipdEq = ipd / Math.max(0.25, Math.cos((Math.min(Math.abs(pose.yaw), 75) * Math.PI) / 180));
+    const r = o.visible ?? { x: 0, y: 0, w: o.imageWidth, h: o.imageHeight };
     let outside = 0;
-    const mx = 0.01 * o.imageWidth, my = 0.01 * o.imageHeight;
+    let cx = 0, cy = 0;
+    const mx = 0.01 * r.w, my = 0.01 * r.h;
     for (let i = 0; i < 468; i++) {
       const x = lm[i * 3], y = lm[i * 3 + 1];
-      if (x < mx || x > o.imageWidth - mx || y < my || y > o.imageHeight - my) outside++;
+      cx += x;
+      cy += y;
+      if (x < r.x + mx || x > r.x + r.w - mx || y < r.y + my || y > r.y + r.h - my) outside++;
     }
     fb.gates.framing = outside > 10 || ipdEq < 45 ? 'bad' : outside > 0 || ipdEq < 75 ? 'warn' : 'ok';
+    // centralização (na área que a pessoa vê)
+    const offX = (cx / 468 - (r.x + r.w / 2)) / r.w;
+    const offY = (cy / 468 - (r.y + r.h * cfg.centerY)) / r.h;
+    const centered = Math.abs(offX) <= cfg.maxCenterOffset && Math.abs(offY) <= cfg.maxCenterOffset;
+    if (Math.abs(pose.pitch) > cfg.maxPitch) fb.vturn = pose.pitch > 0 ? -1 : 1;
 
     // estabilidade e coerência do rastreamento
     const motion = prev && prev.landmarks && prev.pose ? frameMotion(prev.landmarks, lm, o.t - prev.t) : { translation: 0, jitter: 0 };
@@ -356,13 +417,17 @@ export class ScanSession {
     }
 
     // ordem das orientações: a mais útil primeiro
-    if (fb.gates.framing === 'bad') return fail(outside > 10 ? 'framing' : 'tooFar');
+    if (fb.gates.framing === 'bad') return fail(outside > 10 ? (centered ? 'framing' : 'center') : 'tooFar');
+    if (!centered) return fail('center');
     // passou do ponto (ex.: pediu 45° e a pessoa foi a 70°) → "volte um pouco"
     if (!inYaw) return fail(w.target !== 0 && Math.sign(pose.yaw) === Math.sign(w.target) && Math.abs(pose.yaw) > Math.abs(w.target) ? 'turnBack' : 'turn');
-    if (Math.abs(pose.pitch) > cfg.maxPitch) return fail('levelChin');
+    // pitch > 0 = queixo para cima → "abaixe levemente o rosto"
+    if (Math.abs(pose.pitch) > cfg.maxPitch) return fail(pose.pitch > 0 ? 'lookDown' : 'lookUp');
     if (Math.abs(pose.roll) > cfg.maxRoll) return fail('straighten');
     if (yawSpeed > cfg.maxYawSpeed || motion.translation > cfg.maxTranslation) return fail('tooFast');
     if (motion.jitter > cfg.maxJitter || incoherent) return fail('unstable');
+    // posição aprovada (independe de luz e nitidez, que têm indicadores próprios)
+    fb.indicators.position = 'ok';
     if (q) {
       if (st('lighting') === 'fail') return fail((q.lighting.meanL ?? 128) > 200 ? 'bright' : 'dark');
       if (st('sharpness') === 'fail') return fail('blur');

@@ -1,4 +1,6 @@
-# Leitura facial contínua (scanner) — ciclo C1
+# Leitura facial contínua (scanner) — ciclos C1 e C2
+
+> A interface descrita nas seções 1–6 é a do C1; o C2 (seção 7) substituiu a interface, mantendo o mesmo motor.
 
 Evolução **exclusiva** do módulo de captura. Nenhuma outra área foi alterada (análise, medidas, simetria,
 pele, harmonização, simulador, Future Face, relatórios, privacidade, navegação).
@@ -123,3 +125,76 @@ o lado direito do rosto, giro para a esquerda da pessoa). A seta na tela conside
 6. Óculos, cabelo sobre o rosto, mão no rosto (oclusões), barba.
 7. Ambientes escuros e contraluz; tempo até cada vista ser registrada.
 8. Aquecimento do aparelho e consumo de bateria numa leitura completa.
+
+## 7. Ciclo C2 — reestruturação da experiência de captura
+
+Checkpoint antes do ciclo: commit `4e921c0` (árvore limpa). Mesmo motor (MediaPipe local, `estimatePose`,
+`assessQuality`, `ScanSession`, `processCanvas`); nenhum segundo motor de captura.
+
+### Fluxo
+
+1. **Preparação** (`CaptureScreen`, `data-testid=scan-prep`): título "Vamos fazer a leitura do seu rosto.", texto
+   de orientação, ilustração discreta (celular na altura dos olhos), escolha da modalidade (Pessoal / Profissional)
+   e um único botão principal "Começar leitura facial" (pede a câmera e inicia).
+2. **Scanner** (`FaceScanner`): câmera em tela cheia, sem rolagem (`100svh`, `overflow: hidden`, rolagem da página
+   bloqueada enquanto aberto). Por cima, desenhados a 60 fps a partir dos pontos detectados (não estáticos):
+   contorno facial com a linha do maxilar realçada, referências dos olhos, **linha central luminosa** (pontos
+   da linha média, com brilho e pontos luminosos; segue a superfície do rosto ao girar) e a **seta orbital 3D**
+   em torno da cabeça (metade de trás esmaecida e tracejada, metade da frente com brilho, ponta animada) para os
+   giros laterais, ou um arco vertical para "levante/abaixe levemente o rosto". A linha central é só
+   referência de alinhamento — não é apresentada como medida de simetria nem diagnóstico.
+   Topo: voltar, monograma, ajuda "?" (folha com dicas, pular posição quando oferecido, encerrar com as vistas
+   já registradas, importar fotos). Base: instrução em duas linhas com ícone de cabeça+seta, indicadores
+   **Posição / Luz / Nitidez** e a pílula "A captura acontece automaticamente" (preenche durante a
+   sustentação; 5 pontos discretos de progresso, não clicáveis). Sem cartões de vista e sem botão de foto.
+3. **Revisão**: fotos reais capturadas (frontal em destaque, oblíquas e perfis), qualidade por vista (resultado do
+   `assessQuality` do quadro escolhido), vistas não registradas com o motivo, "Refazer leitura" (nova sessão,
+   nada registrado) e "Aceitar e continuar" (envia ao mesmo `handleCanvas → processCanvas` e abre
+   `#/analisando`, que segue sozinho para a análise; se alguma imagem precisar de decisão, a pessoa fica na
+   captura para resolver).
+
+As ferramentas anteriores (importar várias fotos, câmera guiada por vista, varredura, vídeo, cartões por vista,
+marcação manual, painel de qualidade, consistência) **não foram removidas**: ficam em "Outras formas de captura"
+(`<details data-testid=capture-more>`), que abre sozinho quando já há vistas registradas.
+
+### Mudanças no motor da sessão (`scanSession.ts`)
+
+- Ordem: frontal → **oblíqua esquerda → perfil esquerdo → oblíqua direita → perfil direito** (um lado inteiro,
+  depois o outro: menos idas e vindas).
+- Novas orientações: `center` ("Centralize seu rosto", calculada sobre a **área visível na tela**, não sobre a
+  imagem inteira), `lookUp` / `lookDown` (com `vturn` para a seta vertical).
+- `indicators` independentes, cada um com `waiting` (cinza) / `adjusting` (âmbar) / `ok` (verde): **Posição**
+  (rosto único, centralizado, giro/inclinação/rotação na faixa, estável), **Luz** e **Nitidez** (do último
+  relatório do motor; voltam a "aguardando" se o relatório envelhecer > 1,5 s ou o rosto sair).
+
+### Espelhamento
+
+- A imagem analisada e guardada **nunca** é espelhada. No modo Pessoal só a prévia (vídeo e camada de desenho,
+  por CSS) é espelhada.
+- Direita/esquerda nos textos são sempre **da pessoa** ("do paciente" no modo Profissional). A seta é desenhada
+  em coordenadas da imagem (girar para a direita da pessoa = −x na imagem); com o espelho da prévia ela aparece
+  para a direita da tela no modo Pessoal e para a esquerda no modo Profissional — verificado nos testes E2E.
+
+### Proporção de tela
+
+Com câmera deitada (16:9) e tela em pé, o "cover" puro mostraria ~30% da largura da imagem e um rosto próximo
+não caberia (encontrado no teste em 390×844). A prévia agora preenche a tela sem cortar mais de 40% de cada eixo
+(`MIN_VISIBLE = 0.6`); quando precisa, sobram faixas escuras acima/abaixo. Nos celulares a câmera costuma entregar
+vídeo em pé e a prévia fica em tela cheia. O centro da leitura (42% da altura visível) e os cantos de referência
+acompanham a área visível.
+
+### Testes do C2
+
+- Unitários (`tests/unit/scanSession.test.ts`, 19): nova ordem e sentido do giro, "passou do ponto",
+  levantar/abaixar com `vturn`, centralização pela área visível, independência dos indicadores (borrado → só
+  Nitidez em ajuste; escuro → só Luz; giro fora → só Posição; sem rosto → todos aguardando), indicadores
+  envelhecidos, mais os cenários do C1.
+- E2E (`tests/e2e/scanner.spec.ts`, 12): preparação (textos, ilustração, modalidade, botão único, ferramentas
+  recolhidas); modo Pessoal ponta a ponta (câmera frontal, tela cheia, prévia e camada espelhadas, indicadores
+  chegando a aprovado, desenho sobre o rosto, seta + texto coerentes nos dois lados, captura automática, perfil
+  inalcançável pulado com limitação, revisão com fotos reais e qualidade, aceitar → análise, imagem não
+  espelhada, nada gravado, sem rede); encerrar antes + refazer leitura; modo Profissional (câmera traseira,
+  sem espelho, seta oposta ao lado do paciente, 5 vistas sem duplicatas → análise); perda da câmera e segundo
+  plano + retomada, voltar libera a câmera; iPhone SE, iPhone 14 e Android compacto sem rolagem e sem
+  sobreposição; permissão negada; sem câmera; sem câmera traseira; ajuda e importação.
+- Demais especificações atualizadas só para abrir "Outras formas de captura" quando usam as ferramentas antigas.

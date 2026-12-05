@@ -47,7 +47,7 @@ test.describe('apresentação inicial', () => {
     await page.getByTestId('consent-processing').check();
     await page.getByTestId('consent-adult').check();
     await page.getByTestId('consent-accept').click();
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     g.assertClean();
   });
 
@@ -115,10 +115,10 @@ test.describe('apresentação inicial', () => {
     await expect(page.getByTestId('hiw-title')).toHaveText(TITLES[4]);
     await page.getByTestId('intro-start').click();
     await expect(page).toHaveURL(/#\/meu-rosto$/);
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     // a entrada NÃO reaparece para quem já consentiu
     await page.reload();
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     await expect(page.getByTestId('entry')).toHaveCount(0);
     g.assertClean();
   });
@@ -133,7 +133,7 @@ test.describe('apresentação inicial', () => {
     await page.getByTestId('consent-processing').check();
     await page.getByTestId('consent-adult').check();
     await page.getByTestId('consent-accept').click();
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     await page.getByTestId('open-how').tap();
     await expect(page).toHaveURL(/#\/como-funciona$/);
     await expect(page.getByTestId('hiw-title')).toHaveText(TITLES[0]);

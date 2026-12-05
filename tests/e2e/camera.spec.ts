@@ -1,5 +1,5 @@
 import { chromium, expect, test } from '@playwright/test';
-import { acceptConsent, GEN, guard, state } from './helpers';
+import { acceptConsent, GEN, guard, openCaptureTools, state } from './helpers';
 
 // A câmera é simulada pelo Chromium com um vídeo Y4M de varredura da cabeça (0° → ±70°),
 // gerado a partir de vistas sintéticas de rotação conhecida (scripts/generate-fixtures.mjs).
@@ -8,6 +8,7 @@ test.describe('câmera', () => {
   test('captura guiada da vista frontal com captura automática por estabilidade', async ({ page }) => {
     const g = guard(page);
     await acceptConsent(page);
+    await openCaptureTools(page);
     await page.getByTestId('capture-step').getByRole('button', { name: /Capturar Frontal com a câmera/ }).click();
     await expect(page.getByTestId('camera')).toBeVisible();
     await expect(page.getByTestId('camera-instruction')).toContainText('Olhe diretamente', { timeout: 30_000 });
@@ -27,6 +28,7 @@ test.describe('câmera', () => {
     test.setTimeout(330_000);
     const g = guard(page);
     await acceptConsent(page);
+    await openCaptureTools(page);
     await page.getByTestId('open-sweep').click();
     await expect(page.getByTestId('sweep-progress')).toBeVisible({ timeout: 30_000 });
     // o vídeo gira primeiro para um lado e depois para o outro: aguarda cobertura dos dois lados
@@ -46,6 +48,7 @@ test.describe('câmera', () => {
     test.setTimeout(240_000);
     const g = guard(page);
     await acceptConsent(page);
+    await openCaptureTools(page);
     await page.getByTestId('video-input').setInputFiles(GEN('sweep.webm'));
     await page.waitForFunction(() => Object.keys((window as any).__faceform.get().captures).length >= 3, null, { timeout: 200_000 });
     const views = await state<string[]>(page, `(s) => Object.keys(s.captures).sort()`);
@@ -64,6 +67,7 @@ test('permissão de câmera negada mostra orientação clara e oferece upload', 
     if (md) md.getUserMedia = () => Promise.reject(Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' }));
   });
   await acceptConsent(page);
+    await openCaptureTools(page);
   await page.getByTestId('open-camera').click();
   await expect(page.getByTestId('camera-error')).toContainText('Permissão de câmera negada');
   await expect(page.getByTestId('camera-error')).toContainText('envie fotos');
@@ -75,6 +79,7 @@ test('câmera ausente e contexto inseguro têm mensagens específicas', async ({
     navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error('none'), { name: 'NotFoundError' }));
   });
   await acceptConsent(page);
+    await openCaptureTools(page);
   await page.getByTestId('open-camera').click();
   await expect(page.getByTestId('camera-error')).toContainText('Nenhuma câmera encontrada');
 });

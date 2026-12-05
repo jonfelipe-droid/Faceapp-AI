@@ -35,7 +35,7 @@ export async function passOnboarding(page: Page, persist = false) {
   await page.getByTestId('consent-adult').check();
   if (persist) await page.getByTestId('consent-persistence').check();
   await page.getByTestId('consent-accept').click();
-  await expect(page.getByTestId('upload-photos')).toBeVisible();
+  await expect(page.getByTestId('scan-start')).toBeVisible();
 }
 
 export async function acceptConsent(page: Page, persist = false) {
@@ -75,4 +75,11 @@ export function diffFraction(a: number[], b: number[], tol = 12): number {
 /** Espera o próximo quadro de animação (desenho do palco). */
 export async function frames(page: Page, n = 3) {
   for (let i = 0; i < n; i++) await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+}
+
+/** Abre "Outras formas de captura" (importação, câmera guiada, varredura, vídeo e ajustes por vista). */
+export async function openCaptureTools(page: Page) {
+  const more = page.getByTestId('capture-more');
+  if ((await more.getAttribute('open')) === null) await page.getByTestId('capture-more-toggle').click();
+  await expect(more).toHaveAttribute('open', '');
 }

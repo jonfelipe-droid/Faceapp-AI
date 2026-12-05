@@ -16,7 +16,7 @@ test.describe('fluxo principal', () => {
     await page.getByTestId('consent-adult').check();
     await expect(page.getByTestId('consent-accept')).toBeEnabled();
     await page.getByTestId('consent-accept').click();
-    await expect(page.getByTestId('upload-photos')).toBeVisible();
+    await expect(page.getByTestId('scan-start')).toBeVisible();
     g.assertClean();
   });
 
