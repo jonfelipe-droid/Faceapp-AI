@@ -99,3 +99,27 @@ preciso um parâmetro por vista (ex.: tolerâncias de posicionamento por `ViewId
 
 Feedback 1 (orientação no perfil) e Feedback 2 (seta no modo Profissional) continuam pendentes, aguardando
 as respostas do teste em aparelho.
+
+## Feedback 4 — Perfil no iPhone: "Posicione seu rosto no enquadramento" (06/12)
+
+Evidência: gravação de tela do iPhone, modo Pessoal (câmera frontal, prévia espelhada), terceira posição
+(perfil esquerdo; frontal e oblíqua esquerda já registradas). Cabeça girada ≈ 85–90°. Mensagem
+"Posicione seu rosto no enquadramento" e os três indicadores cinza; nenhum desenho sobre o rosto.
+
+Diagnóstico:
+- É a mensagem de **rosto não detectado** (`noFace`). Com o rosto quase de perfil puro, o detector
+  (MediaPipe) deixa de ver o rosto. As tolerâncias de posicionamento (C3) só agem quando há detecção,
+  por isso o ajuste de 10% não resolve este caso.
+- A pessoa **passou do ponto**, mas a mensagem manda "posicionar no enquadramento", o que não ajuda.
+- No modo Pessoal, de perfil, a pessoa **não consegue ver a tela**: orientação só visual não funciona.
+
+Propostas (aguardando autorização):
+A. **"Passou do ponto" quando o rosto some**: se o rosto era visto girando rumo ao perfil e desaparece,
+   mostrar "Volte um pouco" com a seta de retorno, em vez de "Posicione seu rosto".
+B. **Orientação por som** (local, sem rede): bipes que aceleram ao se aproximar do ângulo, som contínuo
+   enquanto segura, sinal de "foto feita"; opcionalmente voz do próprio aparelho ("um pouco mais",
+   "volte um pouco", "segure"). Botão para ligar/desligar. No iPhone, a chave de silencioso pode
+   abafar o som — precisa de teste. Vibração não existe no Safari do iPhone.
+C. **Faixa do perfil calibrada pelo limite real do detector**, mantendo ≥ 60° (abaixo disso o motor de análise
+   classifica como oblíqua). Depende de medição no aparelho.
+D. **Ângulo na tela** (ex.: "58° · alvo 65°") para calibrar com dados reais; útil no modo Profissional.
