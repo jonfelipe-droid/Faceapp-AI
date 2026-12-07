@@ -66,7 +66,7 @@ src/
   assets/                 imagens editoriais e ilustrações de voz
 
 tests/
-  unit/                   37 arquivos de teste de motor e regras (Vitest)
+  unit/                   18 arquivos de teste de motor e regras (Vitest)
   e2e/                    testes de ponta a ponta com câmera simulada (Playwright)
   deploy/                 validação do site publicado
   fixtures/               imagens e vídeos de teste (gerados por scripts/)
